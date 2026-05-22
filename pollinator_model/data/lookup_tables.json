@@ -1,0 +1,7 @@
+{
+  "lulc_lookup": {
+    "1": {"floral": 0.9, "nesting": 0.8, "description": "Natural/semi-natural vegetation"},
+    "2": {"floral": 0.6, "nesting": 0.4, "description": "Agricultural with floral resources"},
+    "3": {"floral": 0.2, "nesting": 0.1, "description": "Intensively managed cropland"}
+  }
+}

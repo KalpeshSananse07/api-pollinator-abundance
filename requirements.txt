@@ -1,0 +1,10 @@
+rasterio
+geopandas
+numpy
+scipy
+shapely
+fastapi
+uvicorn
+pydantic
+boto3
+natcap.invest

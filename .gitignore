@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# ESA raster tile cache (large binary files, re-downloaded on demand)
+pollinator_model/data/esa_cache/
+invest_model/data/esa_cache/
+
+# InVEST per-request workspaces (auto-created and auto-cleaned at runtime)
+invest_model/data/workspaces/
+
+# macOS
+.DS_Store
+
+# Environment / secrets
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
