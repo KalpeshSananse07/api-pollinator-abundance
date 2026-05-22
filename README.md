@@ -2,6 +2,8 @@
 
 A FastAPI-based REST API that computes **true pollinator abundance scores** for any field boundary on Earth using the [InVEST Crop Pollination model](http://releases.naturalcapitalproject.org/invest-userguide/latest/en/croppollination.html) and ESA WorldCover 2021 global land cover data.
 
+> **New here?** Start with the [Installation Guide](INSTALLATION.md) for step-by-step setup on macOS and Linux.
+
 ---
 
 ## Architecture
