@@ -1,0 +1,58 @@
+{
+  "_meta": {
+    "description": "Region-specific pollinator guild parameters. Keys are ISO 3166-1 alpha-2 country codes or sub-region identifiers.",
+    "sources": "Parameters derived from published literature; adjust per local expert knowledge.",
+    "columns": {
+      "species": "Pollinator species or functional group name",
+      "nesting_suitability_cavity_index": "Preference for cavity nesting (0-1)",
+      "nesting_suitability_ground_index": "Preference for ground nesting (0-1)",
+      "foraging_activity_spring_index": "Spring foraging intensity (0-1)",
+      "foraging_activity_summer_index": "Summer foraging intensity (0-1)",
+      "alpha": "Mean flight distance in meters",
+      "relative_abundance": "Relative population weight (0-1)"
+    }
+  },
+  "global_default": [
+    {"species": "apis_mellifera", "nesting_suitability_cavity_index": 0.5, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 500, "relative_abundance": 1.0},
+    {"species": "bombus_terrestris", "nesting_suitability_cavity_index": 0.3, "nesting_suitability_ground_index": 0.8, "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0, "alpha": 1500, "relative_abundance": 0.8},
+    {"species": "osmia_bicornis", "nesting_suitability_cavity_index": 0.9, "nesting_suitability_ground_index": 0.1, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.5, "alpha": 300, "relative_abundance": 0.6}
+  ],
+  "GB": [
+    {"species": "apis_mellifera", "nesting_suitability_cavity_index": 0.5, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 500, "relative_abundance": 1.0},
+    {"species": "bombus_terrestris", "nesting_suitability_cavity_index": 0.3, "nesting_suitability_ground_index": 0.8, "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0, "alpha": 1500, "relative_abundance": 0.9},
+    {"species": "bombus_lapidarius", "nesting_suitability_cavity_index": 0.2, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 0.7, "foraging_activity_summer_index": 1.0, "alpha": 1000, "relative_abundance": 0.7},
+    {"species": "osmia_bicornis", "nesting_suitability_cavity_index": 0.9, "nesting_suitability_ground_index": 0.1, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.4, "alpha": 300, "relative_abundance": 0.6}
+  ],
+  "DE": [
+    {"species": "apis_mellifera", "nesting_suitability_cavity_index": 0.5, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 500, "relative_abundance": 1.0},
+    {"species": "bombus_terrestris", "nesting_suitability_cavity_index": 0.3, "nesting_suitability_ground_index": 0.8, "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0, "alpha": 1500, "relative_abundance": 0.85},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6, "nesting_suitability_ground_index": 0.5, "foraging_activity_spring_index": 0.6, "foraging_activity_summer_index": 1.0, "alpha": 800, "relative_abundance": 0.7},
+    {"species": "osmia_cornuta", "nesting_suitability_cavity_index": 0.95, "nesting_suitability_ground_index": 0.05, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.3, "alpha": 250, "relative_abundance": 0.5}
+  ],
+  "EU": [
+    {"species": "apis_mellifera", "nesting_suitability_cavity_index": 0.5, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 500, "relative_abundance": 1.0},
+    {"species": "bombus_terrestris", "nesting_suitability_cavity_index": 0.3, "nesting_suitability_ground_index": 0.8, "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0, "alpha": 1500, "relative_abundance": 0.85},
+    {"species": "bombus_lapidarius", "nesting_suitability_cavity_index": 0.2, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 0.7, "foraging_activity_summer_index": 1.0, "alpha": 1000, "relative_abundance": 0.7},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6, "nesting_suitability_ground_index": 0.5, "foraging_activity_spring_index": 0.6, "foraging_activity_summer_index": 1.0, "alpha": 800, "relative_abundance": 0.65},
+    {"species": "osmia_bicornis", "nesting_suitability_cavity_index": 0.9, "nesting_suitability_ground_index": 0.1, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.5, "alpha": 300, "relative_abundance": 0.6},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0, "nesting_suitability_ground_index": 1.0, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.4, "alpha": 250, "relative_abundance": 0.5}
+  ],
+  "BR": [
+    {"species": "apis_mellifera", "nesting_suitability_cavity_index": 0.6, "nesting_suitability_ground_index": 0.8, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 600, "relative_abundance": 1.0},
+    {"species": "melipona_quadrifasciata", "nesting_suitability_cavity_index": 0.9, "nesting_suitability_ground_index": 0.0, "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 1.0, "alpha": 800, "relative_abundance": 0.7},
+    {"species": "trigona_spinipes", "nesting_suitability_cavity_index": 0.8, "nesting_suitability_ground_index": 0.1, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 500, "relative_abundance": 0.8},
+    {"species": "bombus_pauloensis", "nesting_suitability_cavity_index": 0.2, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 0.7, "foraging_activity_summer_index": 1.0, "alpha": 1200, "relative_abundance": 0.5}
+  ],
+  "US": [
+    {"species": "apis_mellifera", "nesting_suitability_cavity_index": 0.5, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 500, "relative_abundance": 1.0},
+    {"species": "bombus_impatiens", "nesting_suitability_cavity_index": 0.3, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0, "alpha": 1500, "relative_abundance": 0.8},
+    {"species": "osmia_lignaria", "nesting_suitability_cavity_index": 0.95, "nesting_suitability_ground_index": 0.05, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.4, "alpha": 300, "relative_abundance": 0.6},
+    {"species": "megachile_rotundata", "nesting_suitability_cavity_index": 0.9, "nesting_suitability_ground_index": 0.1, "foraging_activity_spring_index": 0.5, "foraging_activity_summer_index": 1.0, "alpha": 400, "relative_abundance": 0.5}
+  ],
+  "IN": [
+    {"species": "apis_cerana", "nesting_suitability_cavity_index": 0.7, "nesting_suitability_ground_index": 0.5, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.8, "alpha": 400, "relative_abundance": 1.0},
+    {"species": "apis_dorsata", "nesting_suitability_cavity_index": 0.3, "nesting_suitability_ground_index": 0.1, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 2000, "relative_abundance": 0.9},
+    {"species": "apis_florea", "nesting_suitability_cavity_index": 0.5, "nesting_suitability_ground_index": 0.3, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 300, "relative_abundance": 0.7},
+    {"species": "tetragonula_iridipennis", "nesting_suitability_cavity_index": 0.9, "nesting_suitability_ground_index": 0.0, "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 1.0, "alpha": 200, "relative_abundance": 0.5}
+  ]
+}

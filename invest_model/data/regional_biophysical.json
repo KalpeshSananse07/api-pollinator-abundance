@@ -1,0 +1,105 @@
+{
+  "_meta": {
+    "description": "Region-specific landcover biophysical parameters. Keys are ISO 3166-1 alpha-2 country codes or region identifiers.",
+    "sources": "Values adapted from ESA WorldCover land cover classes. Adjust per regional ecology and land management practices.",
+    "columns": {
+      "lucode": "Land use code (1-11, remapped from ESA WorldCover 10-110)",
+      "descript": "Land cover type description",
+      "nesting_cavity_availability_index": "Cavity nesting habitat availability (0-1)",
+      "nesting_ground_availability_index": "Ground nesting habitat availability (0-1)",
+      "floral_resources_spring_index": "Spring floral resource availability (0-1)",
+      "floral_resources_summer_index": "Summer floral resource availability (0-1)"
+    },
+    "lucode_mapping": {
+      "1": "Tree cover (ESA 10)",
+      "2": "Shrubland (ESA 20)",
+      "3": "Grassland (ESA 30)",
+      "4": "Cropland (ESA 40)",
+      "5": "Built-up (ESA 50)",
+      "6": "Bare or sparse vegetation (ESA 60)",
+      "7": "Snow and ice (ESA 70)",
+      "8": "Permanent water bodies (ESA 80)",
+      "9": "Herbaceous wetland (ESA 90)",
+      "10": "Mangroves (ESA 95)",
+      "11": "Moss and lichen (ESA 100)"
+    }
+  },
+  "global_default": [
+    {"lucode": 1, "descript": "Tree cover", "nesting_cavity_availability_index": 0.7, "nesting_ground_availability_index": 0.3, "floral_resources_spring_index": 0.5, "floral_resources_summer_index": 0.6},
+    {"lucode": 2, "descript": "Shrubland", "nesting_cavity_availability_index": 0.5, "nesting_ground_availability_index": 0.6, "floral_resources_spring_index": 0.8, "floral_resources_summer_index": 0.7},
+    {"lucode": 3, "descript": "Grassland", "nesting_cavity_availability_index": 0.2, "nesting_ground_availability_index": 0.8, "floral_resources_spring_index": 0.9, "floral_resources_summer_index": 0.8},
+    {"lucode": 4, "descript": "Cropland", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.5, "floral_resources_spring_index": 0.4, "floral_resources_summer_index": 0.3},
+    {"lucode": 5, "descript": "Built-up", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.1, "floral_resources_spring_index": 0.1, "floral_resources_summer_index": 0.1},
+    {"lucode": 6, "descript": "Bare or sparse vegetation", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 7, "descript": "Snow and ice", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 8, "descript": "Permanent water bodies", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 9, "descript": "Herbaceous wetland", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.4, "floral_resources_spring_index": 0.5, "floral_resources_summer_index": 0.4},
+    {"lucode": 10, "descript": "Mangroves", "nesting_cavity_availability_index": 0.4, "nesting_ground_availability_index": 0.2, "floral_resources_spring_index": 0.6, "floral_resources_summer_index": 0.5},
+    {"lucode": 11, "descript": "Moss and lichen", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.3, "floral_resources_spring_index": 0.2, "floral_resources_summer_index": 0.2}
+  ],
+  "EU": [
+    {"lucode": 1, "descript": "Tree cover", "nesting_cavity_availability_index": 0.8, "nesting_ground_availability_index": 0.3, "floral_resources_spring_index": 0.6, "floral_resources_summer_index": 0.5},
+    {"lucode": 2, "descript": "Shrubland", "nesting_cavity_availability_index": 0.5, "nesting_ground_availability_index": 0.7, "floral_resources_spring_index": 0.85, "floral_resources_summer_index": 0.75},
+    {"lucode": 3, "descript": "Grassland", "nesting_cavity_availability_index": 0.2, "nesting_ground_availability_index": 0.85, "floral_resources_spring_index": 0.9, "floral_resources_summer_index": 0.8},
+    {"lucode": 4, "descript": "Cropland", "nesting_cavity_availability_index": 0.05, "nesting_ground_availability_index": 0.4, "floral_resources_spring_index": 0.5, "floral_resources_summer_index": 0.3},
+    {"lucode": 5, "descript": "Built-up", "nesting_cavity_availability_index": 0.15, "nesting_ground_availability_index": 0.05, "floral_resources_spring_index": 0.15, "floral_resources_summer_index": 0.15},
+    {"lucode": 6, "descript": "Bare or sparse vegetation", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.1, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 7, "descript": "Snow and ice", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 8, "descript": "Permanent water bodies", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 9, "descript": "Herbaceous wetland", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.5, "floral_resources_spring_index": 0.6, "floral_resources_summer_index": 0.5},
+    {"lucode": 10, "descript": "Mangroves", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 11, "descript": "Moss and lichen", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.3, "floral_resources_spring_index": 0.15, "floral_resources_summer_index": 0.1}
+  ],
+  "GB": [
+    {"lucode": 1, "descript": "Tree cover", "nesting_cavity_availability_index": 0.8, "nesting_ground_availability_index": 0.25, "floral_resources_spring_index": 0.55, "floral_resources_summer_index": 0.5},
+    {"lucode": 2, "descript": "Shrubland", "nesting_cavity_availability_index": 0.5, "nesting_ground_availability_index": 0.65, "floral_resources_spring_index": 0.8, "floral_resources_summer_index": 0.7},
+    {"lucode": 3, "descript": "Grassland", "nesting_cavity_availability_index": 0.15, "nesting_ground_availability_index": 0.85, "floral_resources_spring_index": 0.85, "floral_resources_summer_index": 0.75},
+    {"lucode": 4, "descript": "Cropland", "nesting_cavity_availability_index": 0.05, "nesting_ground_availability_index": 0.45, "floral_resources_spring_index": 0.55, "floral_resources_summer_index": 0.35},
+    {"lucode": 5, "descript": "Built-up", "nesting_cavity_availability_index": 0.2, "nesting_ground_availability_index": 0.05, "floral_resources_spring_index": 0.2, "floral_resources_summer_index": 0.2},
+    {"lucode": 6, "descript": "Bare or sparse vegetation", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.1, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 7, "descript": "Snow and ice", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 8, "descript": "Permanent water bodies", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 9, "descript": "Herbaceous wetland", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.5, "floral_resources_spring_index": 0.55, "floral_resources_summer_index": 0.45},
+    {"lucode": 10, "descript": "Mangroves", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 11, "descript": "Moss and lichen", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.35, "floral_resources_spring_index": 0.15, "floral_resources_summer_index": 0.1}
+  ],
+  "BR": [
+    {"lucode": 1, "descript": "Tree cover", "nesting_cavity_availability_index": 0.9, "nesting_ground_availability_index": 0.3, "floral_resources_spring_index": 0.8, "floral_resources_summer_index": 0.85},
+    {"lucode": 2, "descript": "Shrubland", "nesting_cavity_availability_index": 0.5, "nesting_ground_availability_index": 0.6, "floral_resources_spring_index": 0.85, "floral_resources_summer_index": 0.8},
+    {"lucode": 3, "descript": "Grassland", "nesting_cavity_availability_index": 0.15, "nesting_ground_availability_index": 0.7, "floral_resources_spring_index": 0.7, "floral_resources_summer_index": 0.65},
+    {"lucode": 4, "descript": "Cropland", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.5, "floral_resources_spring_index": 0.35, "floral_resources_summer_index": 0.3},
+    {"lucode": 5, "descript": "Built-up", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.1, "floral_resources_spring_index": 0.1, "floral_resources_summer_index": 0.1},
+    {"lucode": 6, "descript": "Bare or sparse vegetation", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.05, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 7, "descript": "Snow and ice", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 8, "descript": "Permanent water bodies", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 9, "descript": "Herbaceous wetland", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.4, "floral_resources_spring_index": 0.6, "floral_resources_summer_index": 0.55},
+    {"lucode": 10, "descript": "Mangroves", "nesting_cavity_availability_index": 0.5, "nesting_ground_availability_index": 0.2, "floral_resources_spring_index": 0.7, "floral_resources_summer_index": 0.65},
+    {"lucode": 11, "descript": "Moss and lichen", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.2, "floral_resources_spring_index": 0.1, "floral_resources_summer_index": 0.1}
+  ],
+  "US": [
+    {"lucode": 1, "descript": "Tree cover", "nesting_cavity_availability_index": 0.75, "nesting_ground_availability_index": 0.3, "floral_resources_spring_index": 0.5, "floral_resources_summer_index": 0.55},
+    {"lucode": 2, "descript": "Shrubland", "nesting_cavity_availability_index": 0.4, "nesting_ground_availability_index": 0.6, "floral_resources_spring_index": 0.7, "floral_resources_summer_index": 0.6},
+    {"lucode": 3, "descript": "Grassland", "nesting_cavity_availability_index": 0.15, "nesting_ground_availability_index": 0.8, "floral_resources_spring_index": 0.85, "floral_resources_summer_index": 0.7},
+    {"lucode": 4, "descript": "Cropland", "nesting_cavity_availability_index": 0.05, "nesting_ground_availability_index": 0.45, "floral_resources_spring_index": 0.3, "floral_resources_summer_index": 0.25},
+    {"lucode": 5, "descript": "Built-up", "nesting_cavity_availability_index": 0.15, "nesting_ground_availability_index": 0.05, "floral_resources_spring_index": 0.15, "floral_resources_summer_index": 0.15},
+    {"lucode": 6, "descript": "Bare or sparse vegetation", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.05, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 7, "descript": "Snow and ice", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 8, "descript": "Permanent water bodies", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 9, "descript": "Herbaceous wetland", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.45, "floral_resources_spring_index": 0.5, "floral_resources_summer_index": 0.45},
+    {"lucode": 10, "descript": "Mangroves", "nesting_cavity_availability_index": 0.4, "nesting_ground_availability_index": 0.2, "floral_resources_spring_index": 0.55, "floral_resources_summer_index": 0.5},
+    {"lucode": 11, "descript": "Moss and lichen", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.3, "floral_resources_spring_index": 0.15, "floral_resources_summer_index": 0.15}
+  ],
+  "IN": [
+    {"lucode": 1, "descript": "Tree cover", "nesting_cavity_availability_index": 0.85, "nesting_ground_availability_index": 0.25, "floral_resources_spring_index": 0.75, "floral_resources_summer_index": 0.7},
+    {"lucode": 2, "descript": "Shrubland", "nesting_cavity_availability_index": 0.45, "nesting_ground_availability_index": 0.55, "floral_resources_spring_index": 0.8, "floral_resources_summer_index": 0.7},
+    {"lucode": 3, "descript": "Grassland", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.7, "floral_resources_spring_index": 0.75, "floral_resources_summer_index": 0.6},
+    {"lucode": 4, "descript": "Cropland", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.5, "floral_resources_spring_index": 0.5, "floral_resources_summer_index": 0.4},
+    {"lucode": 5, "descript": "Built-up", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.05, "floral_resources_spring_index": 0.1, "floral_resources_summer_index": 0.1},
+    {"lucode": 6, "descript": "Bare or sparse vegetation", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.05, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 7, "descript": "Snow and ice", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 8, "descript": "Permanent water bodies", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.0, "floral_resources_spring_index": 0.0, "floral_resources_summer_index": 0.0},
+    {"lucode": 9, "descript": "Herbaceous wetland", "nesting_cavity_availability_index": 0.1, "nesting_ground_availability_index": 0.4, "floral_resources_spring_index": 0.55, "floral_resources_summer_index": 0.5},
+    {"lucode": 10, "descript": "Mangroves", "nesting_cavity_availability_index": 0.6, "nesting_ground_availability_index": 0.2, "floral_resources_spring_index": 0.7, "floral_resources_summer_index": 0.65},
+    {"lucode": 11, "descript": "Moss and lichen", "nesting_cavity_availability_index": 0.0, "nesting_ground_availability_index": 0.2, "floral_resources_spring_index": 0.1, "floral_resources_summer_index": 0.1}
+  ]
+}

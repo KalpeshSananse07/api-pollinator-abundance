@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pollinator Abundance Model — Documentation</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --primary-dark: #1b5e20;
+            --accent: #ff9800;
+            --accent-light: #fff3e0;
+            --bg: #fafafa;
+            --card-bg: #ffffff;
+            --text: #212121;
+            --text-light: #616161;
+            --border: #e0e0e0;
+            --code-bg: #f5f5f5;
+            --tab-inactive: #e8f5e9;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-hover: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 60%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .header .bee-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        /* Navigation Tabs */
+        .tab-container {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--card-bg);
+            border-bottom: 2px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .tabs {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            background: transparent;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background: var(--tab-inactive);
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--tab-inactive);
+        }
+
+        .tab-btn .tab-icon {
+            margin-right: 0.5rem;
+        }
+
+        /* Content */
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card h2 {
+            color: var(--primary-dark);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--tab-inactive);
+        }
+
+        .card h3 {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin: 1.5rem 0 0.75rem;
+        }
+
+        .card h4 {
+            color: var(--text);
+            font-size: 1.05rem;
+            margin: 1rem 0 0.5rem;
+        }
+
+        /* Info boxes */
+        .info-box {
+            background: var(--accent-light);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box.green {
+            background: #e8f5e9;
+            border-left-color: var(--primary);
+        }
+
+        .info-box.blue {
+            background: #e3f2fd;
+            border-left-color: #1976d2;
+        }
+
+        .info-box.red {
+            background: #fbe9e7;
+            border-left-color: #d32f2f;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+        }
+
+        th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr:hover {
+            background: #f1f8e9;
+        }
+
+        /* Code blocks */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin: 1rem 0;
+        }
+
+        code {
+            font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+            background: var(--code-bg);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        /* Mermaid diagrams */
+        .mermaid {
+            text-align: center;
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #fafffe;
+            border-radius: 8px;
+            border: 1px solid #c8e6c9;
+        }
+
+        /* Formula */
+        .formula {
+            background: #f3e5f5;
+            border: 1px solid #ce93d8;
+            border-radius: 8px;
+            padding: 1.25rem;
+            text-align: center;
+            margin: 1rem 0;
+            font-size: 1rem;
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            overflow-x: auto;
+        }
+
+        /* Grid layout */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        /* Stat cards */
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card.orange {
+            background: linear-gradient(135deg, #e65100, #ff9800);
+        }
+
+        .stat-card.blue {
+            background: linear-gradient(135deg, #1565c0, #42a5f5);
+        }
+
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Score bar */
+        .score-bar {
+            display: flex;
+            height: 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 1rem 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .score-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Comparison */
+        .vs-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1rem;
+            align-items: start;
+            margin: 1.5rem 0;
+        }
+
+        .vs-badge {
+            background: var(--accent);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            align-self: center;
+        }
+
+        .vs-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .vs-card.invest {
+            border-color: var(--primary);
+        }
+
+        .vs-card.custom {
+            border-color: #1976d2;
+        }
+
+        .vs-card h4 {
+            margin-top: 0;
+        }
+
+        /* Pipeline steps */
+        .pipeline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            margin: 1rem 0;
+        }
+
+        .pipeline-step {
+            background: var(--tab-inactive);
+            border: 1px solid #a5d6a7;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--primary-dark);
+        }
+
+        .pipeline-arrow {
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.3rem;
+        }
+
+        .badge.green { background: #c8e6c9; color: #1b5e20; }
+        .badge.red { background: #ffcdd2; color: #b71c1c; }
+        .badge.blue { background: #bbdefb; color: #0d47a1; }
+        .badge.orange { background: #ffe0b2; color: #e65100; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        /* HTML Flow Diagrams */
+        .flow-diagram {
+            padding: 1.5rem;
+            background: #fafffe;
+            border: 1px solid #c8e6c9;
+            border-radius: 8px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .flow-step {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin: 0.25rem 0;
+        }
+
+        .flow-start {
+            background: #e8f5e9;
+            border: 2px solid #2e7d32;
+            color: #1b5e20;
+            border-radius: 20px;
+        }
+
+        .flow-decision {
+            background: #fff3e0;
+            border: 2px solid #f57c00;
+            color: #e65100;
+            transform: rotate(0deg);
+            border-radius: 4px;
+        }
+
+        .flow-action {
+            background: #e3f2fd;
+            border: 2px solid #1976d2;
+            color: #0d47a1;
+        }
+
+        .flow-end {
+            background: #f3e5f5;
+            border: 2px solid #7b1fa2;
+            color: #4a148c;
+            border-radius: 20px;
+        }
+
+        .flow-arrow {
+            font-size: 1.2rem;
+            color: #666;
+            margin: 0.3rem 0;
+        }
+
+        .flow-branches {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .flow-branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 180px;
+            padding: 0.5rem;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .flow-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #555;
+            background: #f5f5f5;
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            margin-bottom: 0.3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .tabs { flex-wrap: nowrap; }
+            .tab-btn { padding: 0.75rem 1rem; font-size: 0.8rem; }
+            .content { padding: 1rem; }
+            .vs-container { grid-template-columns: 1fr; }
+            .vs-badge { display: none; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <span class="bee-icon">🐝</span>
+    <h1>Pollinator Abundance Model</h1>
+    <p>Technical Documentation — InVEST & Custom Implementation</p>
+</div>
+
+<!-- Tabs Navigation -->
+<div class="tab-container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('overview')">
+            <span class="tab-icon">📋</span>Overview
+        </button>
+        <button class="tab-btn" onclick="showTab('invest')">
+            <span class="tab-icon">🔬</span>InVEST Model
+        </button>
+        <button class="tab-btn" onclick="showTab('custom')">
+            <span class="tab-icon">⚡</span>Custom Model
+        </button>
+        <button class="tab-btn" onclick="showTab('comparison')">
+            <span class="tab-icon">⚖️</span>Comparison
+        </button>
+        <button class="tab-btn" onclick="showTab('data')">
+            <span class="tab-icon">📊</span>Data & Tables
+        </button>
+        <button class="tab-btn" onclick="showTab('architecture')">
+            <span class="tab-icon">🏗️</span>Architecture
+        </button>
+    </div>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+    <!-- ==================== OVERVIEW TAB ==================== -->
+    <div id="overview" class="tab-content active">
+        <div class="card">
+            <h2>What Does This System Do?</h2>
+            <p>This system computes a <strong>pollinator abundance score (0–1)</strong> for any agricultural field worldwide, given its geographic boundary. It estimates how suitable the surrounding landscape is for supporting wild and managed pollinators, based on land cover, nesting habitat, and floral resources.</p>
+
+            <div class="grid-3" style="margin-top: 1.5rem;">
+                <div class="stat-card">
+                    <div class="stat-label">Input</div>
+                    <div class="stat-value">📍</div>
+                    <div class="stat-label">GeoJSON Field Boundary</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-label">Processing</div>
+                    <div class="stat-value">🧮</div>
+                    <div class="stat-label">Habitat Suitability Analysis</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-label">Output</div>
+                    <div class="stat-value">0–1</div>
+                    <div class="stat-label">Pollinator Abundance Score</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Two Model Approaches</h2>
+            <p>The system provides two independent implementations for computing pollinator abundance:</p>
+
+            <div class="grid-2">
+                <div class="vs-card invest">
+                    <h4 style="color: var(--primary);">🔬 InVEST Model</h4>
+                    <p><strong>Path:</strong> <code>invest_model/</code></p>
+                    <p>Full NatCap InVEST Crop Pollination model. Scientifically rigorous, peer-reviewed, species-level analysis with seasonal resolution.</p>
+                    <p style="margin-top: 0.5rem;"><span class="badge green">High Accuracy</span><span class="badge orange">Slower</span><span class="badge blue">Detailed Output</span></p>
+                </div>
+                <div class="vs-card custom">
+                    <h4 style="color: #1976d2;">⚡ Custom Lightweight Model</h4>
+                    <p><strong>Path:</strong> <code>pollinator_model/</code></p>
+                    <p>Simplified weighted scoring using numpy + scipy. Fast estimation suitable for real-time applications and batch processing.</p>
+                    <p style="margin-top: 0.5rem;"><span class="badge green">Fast</span><span class="badge blue">Simple</span><span class="badge orange">Less Detail</span></p>
+                </div>
+            </div>
+
+            <div class="mermaid">
+                graph TD
+                    A["API Request: GeoJSON Field Boundary"] --> B{Which Model?}
+                    B -->|Full scientific model| C[InVEST Model]
+                    B -->|Fast estimation| D[Custom Lightweight Model]
+                    C --> E["Detailed Results: Per-species, per-season, yield scores"]
+                    D --> F["Simple Results: Single abundance score + components"]
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Score Interpretation</h2>
+            <div class="score-bar">
+                <div class="score-segment" style="width:20%; background:#d32f2f;">0.0–0.2</div>
+                <div class="score-segment" style="width:20%; background:#f57c00;">0.2–0.4</div>
+                <div class="score-segment" style="width:20%; background:#fbc02d;">0.4–0.6</div>
+                <div class="score-segment" style="width:20%; background:#689f38;">0.6–0.8</div>
+                <div class="score-segment" style="width:20%; background:#2e7d32;">0.8–1.0</div>
+            </div>
+            <table>
+                <thead><tr><th>Score Range</th><th>Meaning</th><th>Recommendation</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>0.0 – 0.2</strong></td><td>Very low abundance</td><td>Critical habitat deficit; intervention needed</td></tr>
+                    <tr><td><strong>0.2 – 0.4</strong></td><td>Low abundance</td><td>Limited pollinator support; consider habitat enhancements</td></tr>
+                    <tr><td><strong>0.4 – 0.6</strong></td><td>Moderate abundance</td><td>Adequate for some crops; room for improvement</td></tr>
+                    <tr><td><strong>0.6 – 0.8</strong></td><td>Good abundance</td><td>Strong pollinator community; maintain current landscape</td></tr>
+                    <tr><td><strong>0.8 – 1.0</strong></td><td>Excellent abundance</td><td>Optimal conditions; high ecosystem service delivery</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ==================== INVEST TAB ==================== -->
+    <div id="invest" class="tab-content">
+        <div class="card">
+            <h2>InVEST Crop Pollination Model</h2>
+
+            <h3>What is InVEST?</h3>
+            <p><strong>InVEST</strong> (Integrated Valuation of Ecosystem Services and Tradeoffs) is a suite of models developed by the <strong>Natural Capital Project</strong> (Stanford University, University of Minnesota, The Nature Conservancy, WWF). The Crop Pollination model estimates the contribution of wild pollinators to crop production.</p>
+
+            <div class="info-box green">
+                <strong>Key Strength:</strong> Peer-reviewed scientific model (Lonsdorf et al., 2009) used in academic research, environmental impact assessments, and policy-making worldwide.
+            </div>
+
+            <h3>Core Formula</h3>
+            <div class="formula">
+                Abundance<sub>species,pixel</sub> = RA<sub>s</sub> × N<sub>s,j</sub> × Σ<sub>k</sub> [ FA<sub>s,season</sub> × FR<sub>k,season</sub> / Z × e<sup>−D<sub>jk</sub>/α<sub>s</sub></sup> ]
+            </div>
+
+            <table>
+                <thead><tr><th>Symbol</th><th>Meaning</th><th>Source</th></tr></thead>
+                <tbody>
+                    <tr><td><code>RA<sub>s</sub></code></td><td>Relative abundance of species s</td><td>Guild table</td></tr>
+                    <tr><td><code>N<sub>s,j</sub></code></td><td>Nesting suitability at pixel j</td><td>Guild × Biophysical table</td></tr>
+                    <tr><td><code>FA<sub>s,season</sub></code></td><td>Foraging activity in season</td><td>Guild table</td></tr>
+                    <tr><td><code>FR<sub>k,season</sub></code></td><td>Floral resources at pixel k</td><td>Biophysical table</td></tr>
+                    <tr><td><code>α<sub>s</sub></code></td><td>Flight range (meters)</td><td>Guild table</td></tr>
+                    <tr><td><code>D<sub>jk</sub></code></td><td>Distance between pixels</td><td>Computed spatially</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Pipeline Steps</h2>
+            <div class="pipeline">
+                <div class="pipeline-step">📍 GeoJSON Boundary</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step">🛰️ Download ESA Tiles</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step">✂️ Clip & Remap LULC</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step">🧮 Run InVEST Engine</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step">📊 Parse Outputs</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step">✅ Return Results</div>
+            </div>
+
+            <div class="mermaid">
+                sequenceDiagram
+                    participant C as Client
+                    participant A as FastAPI
+                    participant R as Resolver
+                    participant G as GeoProcessing
+                    participant I as InVEST
+                    participant S as ESA WorldCover
+
+                    C->>A: POST /pollinator-score
+                    A->>R: Resolve guild + biophysical tables
+                    R-->>A: Temp CSV paths
+                    A->>G: prepare_lulc_raster
+                    G->>S: Download ESA tiles
+                    S-->>G: GeoTIFF tiles
+                    G-->>A: Clipped lulc.tif
+                    A->>I: execute model
+                    I-->>A: Output rasters
+                    A-->>C: JSON scored results
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Required Inputs</h2>
+            <table>
+                <thead><tr><th>Input</th><th>Source</th><th>Dynamic?</th><th>Notes</th></tr></thead>
+                <tbody>
+                    <tr><td>Field boundary</td><td>API request (GeoJSON)</td><td><span class="badge green">Yes</span></td><td>Per-request</td></tr>
+                    <tr><td>Land cover raster</td><td>ESA WorldCover 2021 (AWS S3)</td><td><span class="badge green">Yes</span></td><td>Auto-fetched & cached</td></tr>
+                    <tr><td>Guild table</td><td>Regional JSON / request / default CSV</td><td><span class="badge green">Yes</span></td><td>Configurable per-request</td></tr>
+                    <tr><td>Biophysical table</td><td>Regional JSON / request / default CSV</td><td><span class="badge green">Yes</span></td><td>Configurable per-request</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Output Structure</h3>
+<pre><code>{
+  "field_id": "field_001",
+  "pollinator_abundance_score": 0.72,
+  "pollinator_abundance_max": 0.91,
+  "pollinator_abundance_min": 0.35,
+  "seasonal_scores": { "spring": 0.68, "summer": 0.76 },
+  "species_breakdown": {
+    "apis_mellifera": { "spring": 0.75, "summer": 0.82 },
+    "bombus_terrestris": { "spring": 0.62, "summer": 0.71 }
+  },
+  "land_cover_breakdown": {
+    "Tree cover": 0.25,
+    "Cropland": 0.60,
+    "Grassland": 0.15
+  },
+  "model": "invest"
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM TAB ==================== -->
+    <div id="custom" class="tab-content">
+        <div class="card">
+            <h2>Custom Lightweight Model</h2>
+
+            <h3>How it Works</h3>
+            <p>The custom model skips species-level modeling entirely. It maps land cover directly to habitat scores and applies spatial smoothing:</p>
+
+            <div class="formula">
+                Score = 0.4 × Floral<sub>mean</sub> + 0.3 × Nesting<sub>mean</sub> + 0.3 × Connectivity<sub>mean</sub>
+            </div>
+
+            <div class="grid-3" style="margin-top: 1rem;">
+                <div class="info-box green">
+                    <strong>Floral (40%)</strong><br>
+                    Mean floral resource score across all pixels from ESA class lookup
+                </div>
+                <div class="info-box blue">
+                    <strong>Nesting (30%)</strong><br>
+                    Mean nesting habitat score across all pixels from ESA class lookup
+                </div>
+                <div class="info-box">
+                    <strong>Connectivity (30%)</strong><br>
+                    Gaussian-smoothed floral resources with exponential distance decay
+                </div>
+            </div>
+
+            <h3>Mathematical Details</h3>
+            <table>
+                <thead><tr><th>Step</th><th>Function</th><th>Formula</th></tr></thead>
+                <tbody>
+                    <tr><td>Connectivity</td><td><code>compute_connectivity(floral, σ=3)</code></td><td>Gaussian filter with σ=3 pixels</td></tr>
+                    <tr><td>Distance Decay</td><td><code>apply_distance_decay(conn, λ=0.5)</code></td><td>e<sup>−0.5 × (1 − connectivity)</sup></td></tr>
+                    <tr><td>Final Score</td><td><code>compute_pollinator_score(f, n, c)</code></td><td>mean(0.4f + 0.3n + 0.3c)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Pipeline Steps</h2>
+            <div class="pipeline">
+                <div class="pipeline-step">📍 GeoJSON Boundary</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step">🛰️ Fetch ESA Tiles</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step">🗺️ Clip LULC Array</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step">🔢 Map to Scores</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step">🌊 Gaussian Filter</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step">📐 Weighted Sum</div>
+            </div>
+
+            <div class="mermaid">
+                sequenceDiagram
+                    participant C as Client
+                    participant A as FastAPI
+                    participant L as LULC Fetcher
+                    participant M as Score Engine
+                    participant S as ESA WorldCover
+
+                    C->>A: POST /pollinator-score
+                    A->>L: fetch_lulc_for_geojson
+                    L->>S: Download tiles
+                    S-->>L: GeoTIFF tiles
+                    L-->>A: numpy array
+                    A->>M: map to floral, nesting
+                    M->>M: Gaussian connectivity
+                    M->>M: Distance decay
+                    M->>M: Weighted sum
+                    M-->>A: score float
+                    A-->>C: JSON response
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>ESA WorldCover Lookup Table</h2>
+            <p>This hardcoded lookup maps ESA land cover codes directly to pollinator scores (no guild or biophysical tables needed):</p>
+            <table>
+                <thead><tr><th>ESA Code</th><th>Land Cover</th><th>Floral Score</th><th>Nesting Score</th></tr></thead>
+                <tbody>
+                    <tr><td>10</td><td>🌳 Tree cover</td><td>0.7</td><td>0.6</td></tr>
+                    <tr><td>20</td><td>🌿 Shrubland</td><td>0.8</td><td>0.7</td></tr>
+                    <tr><td>30</td><td>🌾 Grassland</td><td>0.9</td><td>0.8</td></tr>
+                    <tr><td>40</td><td>🌽 Cropland</td><td>0.4</td><td>0.3</td></tr>
+                    <tr><td>50</td><td>🏘️ Built-up</td><td>0.1</td><td>0.1</td></tr>
+                    <tr><td>60</td><td>🏜️ Bare/sparse</td><td>0.0</td><td>0.0</td></tr>
+                    <tr><td>70</td><td>❄️ Snow/ice</td><td>0.0</td><td>0.0</td></tr>
+                    <tr><td>80</td><td>💧 Water</td><td>0.0</td><td>0.0</td></tr>
+                    <tr><td>90</td><td>🌊 Wetland</td><td>0.5</td><td>0.3</td></tr>
+                    <tr><td>95</td><td>🌴 Mangroves</td><td>0.6</td><td>0.4</td></tr>
+                    <tr><td>100</td><td>🪨 Moss/lichen</td><td>0.7</td><td>0.5</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Output Structure</h3>
+<pre><code>{
+  "field_id": "field_001",
+  "pollinator_abundance_score": 0.65,
+  "details": {
+    "floral_mean": 0.72,
+    "nesting_mean": 0.58,
+    "connectivity_mean": 0.63
+  }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== COMPARISON TAB ==================== -->
+    <div id="comparison" class="tab-content">
+        <div class="card">
+            <h2>InVEST vs Custom — Side by Side</h2>
+
+            <table>
+                <thead><tr><th>Aspect</th><th>🔬 InVEST Model</th><th>⚡ Custom Model</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Scientific basis</strong></td><td>Peer-reviewed (Lonsdorf et al. 2009)</td><td>Simplified approximation</td></tr>
+                    <tr><td><strong>Species modeling</strong></td><td>Per-species with individual traits</td><td>None (aggregate only)</td></tr>
+                    <tr><td><strong>Spatial computation</strong></td><td>Distance-weighted foraging kernel</td><td>Gaussian blur (σ=3)</td></tr>
+                    <tr><td><strong>Seasonal resolution</strong></td><td>Spring + Summer separately</td><td>None</td></tr>
+                    <tr><td><strong>Guild table</strong></td><td><span class="badge red">Required</span></td><td><span class="badge green">Not needed</span></td></tr>
+                    <tr><td><strong>Biophysical table</strong></td><td><span class="badge red">Required</span></td><td><span class="badge green">Not needed</span></td></tr>
+                    <tr><td><strong>Computation time</strong></td><td>Seconds to minutes</td><td>Milliseconds</td></tr>
+                    <tr><td><strong>Output detail</strong></td><td>Per-species, per-season, yield, land cover</td><td>Single score + 3 components</td></tr>
+                    <tr><td><strong>Dependencies</strong></td><td>natcap.invest, GDAL, rasterio</td><td>numpy, scipy, rasterio</td></tr>
+                    <tr><td><strong>Best for</strong></td><td>Research, publications, policy</td><td>Real-time UIs, batch screening</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Visual Comparison</h2>
+
+            <div class="vs-container">
+                <div class="vs-card invest">
+                    <h4 style="color: var(--primary);">🔬 InVEST Model</h4>
+                    <ul>
+                        <li>Models individual species behaviour</li>
+                        <li>Accounts for flight distance & decay</li>
+                        <li>Seasonal variation (spring vs summer)</li>
+                        <li>Nesting × foraging interaction</li>
+                        <li>Scientifically validated outputs</li>
+                        <li>Requires expert-curated inputs</li>
+                    </ul>
+                    <div class="info-box green" style="margin-top: 1rem;">
+                        <strong>Use when:</strong> Accuracy matters more than speed. Publications, EIA reports, policy decisions.
+                    </div>
+                </div>
+                <div class="vs-badge">VS</div>
+                <div class="vs-card custom">
+                    <h4 style="color: #1976d2;">⚡ Custom Model</h4>
+                    <ul>
+                        <li>Aggregate landscape scoring</li>
+                        <li>Simple Gaussian smoothing</li>
+                        <li>No seasonal breakdown</li>
+                        <li>Weighted sum of 3 components</li>
+                        <li>Approximate but fast</li>
+                        <li>Zero configuration needed</li>
+                    </ul>
+                    <div class="info-box blue" style="margin-top: 1rem;">
+                        <strong>Use when:</strong> Speed matters. Interactive maps, farmer-facing tools, quick screening of thousands of fields.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>When to Use Which?</h2>
+            <div class="flow-diagram">
+                <div class="flow-step flow-start">New Request</div>
+                <div class="flow-arrow">▼</div>
+                <div class="flow-step flow-decision">Need species-level detail?</div>
+                <div class="flow-branches">
+                    <div class="flow-branch">
+                        <div class="flow-label">YES</div>
+                        <div class="flow-arrow">▼</div>
+                        <div class="flow-step flow-decision">Guild table available?</div>
+                        <div class="flow-branches">
+                            <div class="flow-branch">
+                                <div class="flow-label">YES</div>
+                                <div class="flow-arrow">▼</div>
+                                <div class="flow-step flow-end" style="background:#e8f5e9;border-color:#2e7d32;">Use InVEST → Detailed Results</div>
+                            </div>
+                            <div class="flow-branch">
+                                <div class="flow-label">NO, but region known</div>
+                                <div class="flow-arrow">▼</div>
+                                <div class="flow-step flow-decision">Region in presets?</div>
+                                <div class="flow-branches">
+                                    <div class="flow-branch">
+                                        <div class="flow-label">YES</div>
+                                        <div class="flow-arrow">▼</div>
+                                        <div class="flow-step flow-end" style="background:#e8f5e9;border-color:#2e7d32;">Use InVEST → Detailed Results</div>
+                                    </div>
+                                    <div class="flow-branch">
+                                        <div class="flow-label">NO</div>
+                                        <div class="flow-arrow">▼</div>
+                                        <div class="flow-step flow-end" style="background:#e3f2fd;border-color:#1976d2;">Custom Model → Quick Score</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flow-branch">
+                        <div class="flow-label">NO</div>
+                        <div class="flow-arrow">▼</div>
+                        <div class="flow-step flow-end" style="background:#e3f2fd;border-color:#1976d2;">Custom Model → Quick Score</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>Production Strategy:</strong> Use the Custom model as a <strong>pre-filter</strong> (instant screening), then run InVEST for <strong>detailed assessment</strong> on high-value or flagged fields.
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DATA TAB ==================== -->
+    <div id="data" class="tab-content">
+        <div class="card">
+            <h2>Guild Table — Pollinator Species Parameters</h2>
+
+            <h3>What is it?</h3>
+            <p>The guild table defines <strong>pollinator species traits</strong> — it tells InVEST which species to simulate and what biological characteristics they have.</p>
+
+            <table>
+                <thead><tr><th>Column</th><th>Description</th><th>Range</th><th>Source</th></tr></thead>
+                <tbody>
+                    <tr><td><code>species</code></td><td>Species or functional group name</td><td>—</td><td>Taxonomy</td></tr>
+                    <tr><td><code>nesting_suitability_cavity_index</code></td><td>Preference for cavity nesting</td><td>0–1</td><td>Literature</td></tr>
+                    <tr><td><code>nesting_suitability_ground_index</code></td><td>Preference for ground nesting</td><td>0–1</td><td>Literature</td></tr>
+                    <tr><td><code>foraging_activity_spring_index</code></td><td>Spring foraging intensity</td><td>0–1</td><td>Literature</td></tr>
+                    <tr><td><code>foraging_activity_summer_index</code></td><td>Summer foraging intensity</td><td>0–1</td><td>Literature</td></tr>
+                    <tr><td><code>alpha</code></td><td>Mean foraging flight distance</td><td>meters</td><td>Literature</td></tr>
+                    <tr><td><code>relative_abundance</code></td><td>Baseline population weight</td><td>0–1</td><td>Surveys</td></tr>
+                </tbody>
+            </table>
+
+            <div class="info-box red">
+                <strong>Critical:</strong> InVEST cannot run without the guild table. It defines which species to model — no species = no abundance calculation.
+            </div>
+
+            <h3>Data Sources</h3>
+            <ul>
+                <li><strong>Lonsdorf et al. (2009)</strong> — Foundational paper for InVEST pollination model</li>
+                <li><strong>Michener (2007)</strong> — <em>The Bees of the World</em> (nesting biology)</li>
+                <li><strong>Greenleaf et al. (2007)</strong> — Flight distance vs body size relationships</li>
+                <li><strong>Regional field studies</strong> — Country-specific monitoring programmes</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Biophysical Table — Landscape Habitat Quality</h2>
+
+            <h3>What is it?</h3>
+            <p>The biophysical table defines <strong>how good each land cover type is</strong> for pollinators — nesting habitat availability and floral resource provision per ESA WorldCover class.</p>
+
+            <table>
+                <thead><tr><th>Column</th><th>Description</th><th>Range</th></tr></thead>
+                <tbody>
+                    <tr><td><code>lucode</code></td><td>Land use code (1–11)</td><td>integer</td></tr>
+                    <tr><td><code>descript</code></td><td>Land cover description</td><td>text</td></tr>
+                    <tr><td><code>nesting_cavity_availability_index</code></td><td>Cavity nesting habitat quality</td><td>0–1</td></tr>
+                    <tr><td><code>nesting_ground_availability_index</code></td><td>Ground nesting habitat quality</td><td>0–1</td></tr>
+                    <tr><td><code>floral_resources_spring_index</code></td><td>Spring flower availability</td><td>0–1</td></tr>
+                    <tr><td><code>floral_resources_summer_index</code></td><td>Summer flower availability</td><td>0–1</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Why Values Differ by Region</h3>
+            <table>
+                <thead><tr><th>Land Cover</th><th>Global Default</th><th>Brazil</th><th>Europe</th><th>Reason</th></tr></thead>
+                <tbody>
+                    <tr><td>Tree cover (cavity)</td><td>0.7</td><td><strong>0.9</strong></td><td>0.8</td><td>Tropical forests have higher diversity</td></tr>
+                    <tr><td>Cropland (spring floral)</td><td>0.4</td><td>0.35</td><td><strong>0.5</strong></td><td>EU has oilseed rape, sunflower</td></tr>
+                    <tr><td>Mangroves (floral)</td><td>0.6</td><td><strong>0.7</strong></td><td>0.0</td><td>Absent in Europe</td></tr>
+                    <tr><td>Grassland (ground nesting)</td><td>0.8</td><td>0.7</td><td><strong>0.85</strong></td><td>EU chalk grasslands are prime nesting</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Why Static Data?</h2>
+
+            <h3>What's Available from External APIs?</h3>
+            <table>
+                <thead><tr><th>Data Needed</th><th>API Available?</th><th>Source</th></tr></thead>
+                <tbody>
+                    <tr><td>Land cover map</td><td><span class="badge green">✅ Yes</span></td><td>ESA WorldCover (AWS S3) — <strong>already dynamic</strong></td></tr>
+                    <tr><td>Species occurrence</td><td><span class="badge green">✅ Yes</span></td><td>GBIF API (could be integrated)</td></tr>
+                    <tr><td>Species traits (nesting, flight)</td><td><span class="badge red">❌ No single API</span></td><td>Scattered across literature</td></tr>
+                    <tr><td>Habitat quality per land cover</td><td><span class="badge red">❌ No API exists</span></td><td>Expert knowledge only</td></tr>
+                </tbody>
+            </table>
+
+            <div class="info-box">
+                <strong>Bottom line:</strong> The numeric parameters (nesting indices, foraging activity, floral resources) are fundamentally <strong>expert judgments</strong> derived from decades of ecological research. No API provides them in a standardized format.
+            </div>
+
+            <h3>Why JSON Files (Not a Database)?</h3>
+            <div class="grid-2">
+                <div>
+                    <h4>✅ Current approach (JSON) works because:</h4>
+                    <ul>
+                        <li>Small dataset (~6 regions × 11 classes = ~66 records)</li>
+                        <li>Rarely changes (updated quarterly or less)</li>
+                        <li>Read-only at runtime</li>
+                        <li>Zero infrastructure overhead</li>
+                        <li>Version controlled in git</li>
+                        <li>Portable — no database dependency</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>🔄 Consider a database when:</h4>
+                    <ul>
+                        <li>50+ regions with different configs</li>
+                        <li>Multiple services read/write same data</li>
+                        <li>Need audit trails for changes</li>
+                        <li>Admin UI for non-developer editing</li>
+                        <li>Real-time updates without restart</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Regional Configuration System</h2>
+
+            <h3>Available Regions</h3>
+            <table>
+                <thead><tr><th>Code</th><th>Region</th><th>Species</th><th>Key Pollinators</th></tr></thead>
+                <tbody>
+                    <tr><td><code>global_default</code></td><td>Worldwide fallback</td><td>3</td><td>apis_mellifera, bombus_terrestris, osmia_bicornis</td></tr>
+                    <tr><td><code>EU</code></td><td>Europe</td><td>6</td><td>+ bombus_lapidarius, bombus_pascuorum, andrena_flavipes</td></tr>
+                    <tr><td><code>GB</code></td><td>United Kingdom</td><td>4</td><td>+ bombus_lapidarius</td></tr>
+                    <tr><td><code>DE</code></td><td>Germany</td><td>4</td><td>+ bombus_pascuorum, osmia_cornuta</td></tr>
+                    <tr><td><code>US</code></td><td>United States</td><td>4</td><td>bombus_impatiens, osmia_lignaria, megachile_rotundata</td></tr>
+                    <tr><td><code>BR</code></td><td>Brazil</td><td>4</td><td>melipona_quadrifasciata, trigona_spinipes (stingless bees)</td></tr>
+                    <tr><td><code>IN</code></td><td>India</td><td>4</td><td>apis_cerana, apis_dorsata, tetragonula_iridipennis</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Dynamic Override Priority</h3>
+            <div class="mermaid">
+                flowchart LR
+                    A["1. Explicit table in request body"] --> B["2. Region code from JSON presets"]
+                    B --> C["3. Default CSV file fallback"]
+            </div>
+
+            <h3>Adding a New Region</h3>
+            <p>Edit <code>regional_guilds.json</code> and <code>regional_biophysical.json</code> — no code changes required:</p>
+<pre><code>"AU": [
+  {"species": "apis_mellifera", "nesting_suitability_cavity_index": 0.5, ...},
+  {"species": "tetragonula_carbonaria", ...}
+]</code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== ARCHITECTURE TAB ==================== -->
+    <div id="architecture" class="tab-content">
+        <div class="card">
+            <h2>High-Level System Architecture</h2>
+
+            <div class="mermaid">
+                graph TB
+                    subgraph Client
+                        CLI[CLI / Frontend / Other Service]
+                    end
+
+                    subgraph API["API Layer"]
+                        API1[InVEST API]
+                        API2[Custom API]
+                    end
+
+                    subgraph Data["Data Resolution Layer"]
+                        RG[Regional Guilds JSON]
+                        RB[Regional Biophysical JSON]
+                        DG[Default Guild CSV]
+                        DB[Default Biophysical CSV]
+                    end
+
+                    subgraph Engine["Model Execution"]
+                        INV[natcap.invest Pollination]
+                        CUS[Custom Scoring - numpy/scipy]
+                    end
+
+                    subgraph External["External Data"]
+                        ESA[ESA WorldCover - AWS S3]
+                        CACHE[Local Tile Cache]
+                    end
+
+                    CLI --> API1
+                    CLI --> API2
+                    API1 --> RG
+                    API1 --> RB
+                    API1 --> DG
+                    API1 --> DB
+                    API1 --> INV
+                    API2 --> CUS
+                    INV --> ESA
+                    CUS --> ESA
+                    ESA --> CACHE
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>InVEST Model — Detailed Sequence</h2>
+            <div class="mermaid">
+                sequenceDiagram
+                    participant C as Client
+                    participant A as API
+                    participant R as TableResolver
+                    participant G as GeoProcessing
+                    participant I as InVEST
+                    participant P as OutputParser
+                    participant S as ESA_S3
+
+                    C->>A: POST /pollinator-score
+                    A->>R: Resolve guild table
+                    A->>R: Resolve biophysical table
+                    A->>G: prepare_lulc_raster
+                    G->>S: Download ESA tiles
+                    S-->>G: GeoTIFF tiles
+                    G->>G: Clip and remap ESA codes
+                    G-->>A: lulc.tif
+                    A->>I: pollination.execute
+                    I->>I: nesting x foraging x decay per species
+                    I-->>A: Abundance rasters
+                    A->>P: parse_invest_outputs
+                    P-->>A: Structured result dict
+                    A-->>C: JSON response
+                    Note over A: Cleanup temp CSVs and workspace
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Custom Model — Detailed Sequence</h2>
+            <div class="mermaid">
+                sequenceDiagram
+                    participant C as Client
+                    participant A as API
+                    participant L as LULCModule
+                    participant M as ScoreEngine
+                    participant S as ESA_S3
+
+                    C->>A: POST /pollinator-score
+                    A->>L: fetch_lulc_for_geojson
+                    L->>S: Download ESA tiles
+                    S-->>L: GeoTIFF tiles
+                    L->>L: Merge and clip to boundary
+                    L-->>A: lulc numpy array
+                    A->>L: map_esa_to_scores
+                    L-->>A: floral_array, nesting_array
+                    A->>M: compute_connectivity sigma=3
+                    A->>M: apply_distance_decay factor=0.5
+                    A->>M: compute_pollinator_score
+                    M-->>A: score float
+                    A-->>C: JSON response
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Data Resolution Flow</h2>
+
+            <h3>Guild Table Resolution</h3>
+            <div class="flow-diagram">
+                <div class="flow-step flow-start">API Request</div>
+                <div class="flow-arrow">▼</div>
+                <div class="flow-step flow-decision">guild_table in request body?</div>
+                <div class="flow-branches">
+                    <div class="flow-branch">
+                        <div class="flow-label">YES</div>
+                        <div class="flow-arrow">▼</div>
+                        <div class="flow-step flow-action">Write temp CSV from request data</div>
+                        <div class="flow-arrow">▼</div>
+                        <div class="flow-step flow-end">Pass to InVEST</div>
+                    </div>
+                    <div class="flow-branch">
+                        <div class="flow-label">NO</div>
+                        <div class="flow-arrow">▼</div>
+                        <div class="flow-step flow-decision">region provided?</div>
+                        <div class="flow-branches">
+                            <div class="flow-branch">
+                                <div class="flow-label">YES</div>
+                                <div class="flow-arrow">▼</div>
+                                <div class="flow-step flow-action">Load from regional_guilds.json</div>
+                                <div class="flow-arrow">▼</div>
+                                <div class="flow-step flow-action">Write temp CSV</div>
+                                <div class="flow-arrow">▼</div>
+                                <div class="flow-step flow-end">Pass to InVEST</div>
+                            </div>
+                            <div class="flow-branch">
+                                <div class="flow-label">NO</div>
+                                <div class="flow-arrow">▼</div>
+                                <div class="flow-step flow-end">Use default guild_table.csv</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Biophysical Table Resolution</h3>
+            <div class="flow-diagram">
+                <div class="flow-step flow-start">API Request</div>
+                <div class="flow-arrow">▼</div>
+                <div class="flow-step flow-decision">biophysical_table in request body?</div>
+                <div class="flow-branches">
+                    <div class="flow-branch">
+                        <div class="flow-label">YES</div>
+                        <div class="flow-arrow">▼</div>
+                        <div class="flow-step flow-action">Write temp CSV from request data</div>
+                        <div class="flow-arrow">▼</div>
+                        <div class="flow-step flow-end">Pass to InVEST</div>
+                    </div>
+                    <div class="flow-branch">
+                        <div class="flow-label">NO</div>
+                        <div class="flow-arrow">▼</div>
+                        <div class="flow-step flow-decision">region provided?</div>
+                        <div class="flow-branches">
+                            <div class="flow-branch">
+                                <div class="flow-label">YES</div>
+                                <div class="flow-arrow">▼</div>
+                                <div class="flow-step flow-action">Load from regional_biophysical.json</div>
+                                <div class="flow-arrow">▼</div>
+                                <div class="flow-step flow-action">Write temp CSV</div>
+                                <div class="flow-arrow">▼</div>
+                                <div class="flow-step flow-end">Pass to InVEST</div>
+                            </div>
+                            <div class="flow-branch">
+                                <div class="flow-label">NO</div>
+                                <div class="flow-arrow">▼</div>
+                                <div class="flow-step flow-end">Use default biophysical CSV</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>File Structure</h2>
+<pre><code>api-pollinator-abundance/
+├── invest_model/                       🔬 InVEST-based implementation
+│   ├── api.py                          FastAPI app + request handling
+│   ├── main.py                         Orchestration pipeline
+│   ├── geo_processing.py              LULC raster clip/remap
+│   ├── invest_runner.py               natcap.invest execution wrapper
+│   ├── output_parser.py               Parse InVEST output rasters
+│   └── data/
+│       ├── guild_table.csv            Default species parameters
+│       ├── landcover_biophysical_table.csv   Default habitat quality
+│       ├── regional_guilds.json       Region → species presets
+│       ├── regional_biophysical.json  Region → habitat quality presets
+│       └── workspaces/                Temp per-request working dirs
+│
+├── pollinator_model/                   ⚡ Custom lightweight implementation
+│   ├── api.py                          FastAPI app
+│   ├── main.py                         Pipeline orchestration
+│   ├── model/
+│   │   ├── global_lulc.py             ESA tile download + score mapping
+│   │   ├── pollination.py             Connectivity + scoring math
+│   │   ├── raster_ops.py             Raster utilities
+│   │   └── scoring.py                 CSV-based scoring (alternate)
+│   └── data/
+│       ├── lookup_tables.json         Supplementary lookups
+│       └── esa_cache/                 Downloaded ESA tile cache
+│
+├── pollination/                        📁 Reference/test data
+│   ├── farms.shp (+.dbf,.prj,.shx)   Sample farm boundaries
+│   ├── guild_table.csv                Sample guild (InVEST format)
+│   └── landcover_biophysical_table.csv
+│
+├── DOCUMENTATION.md                    📄 Markdown documentation
+├── documentation.html                  🌐 This file
+├── requirements.txt
+├── README.md
+└── INSTALLATION.md</code></pre>
+        </div>
+
+        <div class="card">
+            <h2>API Endpoints</h2>
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--primary);">🔬 InVEST Model API</h3>
+                    <table>
+                        <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td><span class="badge green">POST</span></td><td><code>/pollinator-score</code></td><td>Run InVEST model</td></tr>
+                            <tr><td><span class="badge blue">GET</span></td><td><code>/regions</code></td><td>List regions + species</td></tr>
+                            <tr><td><span class="badge blue">GET</span></td><td><code>/regions/{code}</code></td><td>Get region guild table</td></tr>
+                            <tr><td><span class="badge blue">GET</span></td><td><code>/health</code></td><td>Health check</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <h3 style="color: #1976d2;">⚡ Custom Model API</h3>
+                    <table>
+                        <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td><span class="badge green">POST</span></td><td><code>/pollinator-score</code></td><td>Run lightweight model</td></tr>
+                            <tr><td><span class="badge blue">GET</span></td><td><code>/health</code></td><td>Health check</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <h3>Example Request (InVEST with Region)</h3>
+<pre><code>POST /pollinator-score
+Content-Type: application/json
+
+{
+  "field_id": "field_001",
+  "region": "BR",
+  "field_location": {
+    "type": "Polygon",
+    "coordinates": [[[-47.5, -22.8], [-47.4, -22.8], [-47.4, -22.7], [-47.5, -22.7], [-47.5, -22.8]]]
+  }
+}</code></pre>
+
+            <h3>Example Request (Custom Override)</h3>
+<pre><code>POST /pollinator-score
+Content-Type: application/json
+
+{
+  "field_id": "field_002",
+  "field_location": { "type": "Polygon", "coordinates": [[...]] },
+  "guild_table": [
+    {
+      "species": "apis_mellifera",
+      "nesting_suitability_cavity_index": 0.5,
+      "nesting_suitability_ground_index": 0.9,
+      "foraging_activity_spring_index": 1.0,
+      "foraging_activity_summer_index": 1.0,
+      "alpha": 500,
+      "relative_abundance": 1.0
+    }
+  ],
+  "biophysical_table": [
+    {
+      "lucode": 1,
+      "descript": "Tree cover",
+      "nesting_cavity_availability_index": 0.8,
+      "nesting_ground_availability_index": 0.3,
+      "floral_resources_spring_index": 0.6,
+      "floral_resources_summer_index": 0.5
+    }
+  ]
+}</code></pre>
+        </div>
+    </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    <p>Pollinator Abundance Model Documentation | Syngenta | Last updated: May 2026</p>
+</div>
+
+<script>
+    // Tab functionality
+    function showTab(tabId) {
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        // Deactivate all tab buttons
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        // Show selected tab
+        document.getElementById(tabId).classList.add('active');
+        // Activate clicked button
+        event.currentTarget.classList.add('active');
+        // Re-render mermaid diagrams in the newly visible tab
+        setTimeout(() => mermaid.run(), 100);
+    }
+
+    // Initialize mermaid
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'default',
+        themeVariables: {
+            primaryColor: '#e8f5e9',
+            primaryBorderColor: '#2e7d32',
+            primaryTextColor: '#1b5e20',
+            lineColor: '#4caf50',
+            secondaryColor: '#fff3e0',
+            tertiaryColor: '#f3e5f5'
+        }
+    });
+</script>
+
+</body>
+</html>
