@@ -1,7 +1,10 @@
 import csv
 import json
+import logging
+import logging.config
 import os
 import tempfile
+from contextlib import asynccontextmanager
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
@@ -9,7 +12,28 @@ from pydantic import BaseModel, Field
 
 from main import run_invest_model
 
-# Load regional guild data once at startup
+# ── Structured logging ────────────────────────────────────────────────────────
+logging.config.dictConfig({
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "json": {
+            "format": '{"time":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":%(message)s}',
+        },
+    },
+    "handlers": {
+        "stdout": {
+            "class": "logging.StreamHandler",
+            "formatter": "json",
+            "stream": "ext://sys.stdout",
+        },
+    },
+    "root": {"level": os.environ.get("LOG_LEVEL", "INFO"), "handlers": ["stdout"]},
+})
+
+logger = logging.getLogger(__name__)
+
+# ── Regional data — loaded once at startup ────────────────────────────────────
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 _REGIONAL_GUILDS_PATH = os.path.join(_DATA_DIR, "regional_guilds.json")
 with open(_REGIONAL_GUILDS_PATH, "r") as _f:
@@ -19,13 +43,22 @@ _REGIONAL_BIOPHYSICAL_PATH = os.path.join(_DATA_DIR, "regional_biophysical.json"
 with open(_REGIONAL_BIOPHYSICAL_PATH, "r") as _f:
     _REGIONAL_BIOPHYSICAL = json.load(_f)
 
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):  # noqa: ARG001
+    logger.info('"InVEST Pollinator API starting up"')
+    yield
+    logger.info('"InVEST Pollinator API shutting down"')
+
+
 app = FastAPI(
     title="InVEST Pollinator Abundance API",
     description=(
         "Accepts a field boundary (GeoJSON) and returns a true pollinator abundance score "
         "computed via the natcap.invest Crop Pollination model."
     ),
-    version="2.0.0",
+    version="2.1.0",
+    lifespan=_lifespan,
 )
 
 
@@ -165,7 +198,14 @@ def _resolve_biophysical_table(request: FieldRequest) -> str | None:
     return None
 
 
-@app.post("/pollinator-score")
+_ERROR_RESPONSES = {
+    400: {"description": "Invalid request — bad geometry, missing boundary, or invalid table data"},
+    404: {"description": "Region code not found"},
+    500: {"description": "Internal error — InVEST execution failure or missing outputs"},
+}
+
+
+@app.post("/pollinator-score", responses=_ERROR_RESPONSES)
 def get_pollinator_score(request: FieldRequest):
     """
     Run the InVEST Crop Pollination model for the given field boundary.
@@ -199,19 +239,20 @@ def get_pollinator_score(request: FieldRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except RuntimeError as e:
+        logger.exception("InVEST runtime error for field_id=%s", request.field_id)
         raise HTTPException(status_code=500, detail=str(e))
     except Exception as e:
+        logger.exception("Unhandled error for field_id=%s", request.field_id)
         raise HTTPException(status_code=500, detail=str(e))
     finally:
-        if guild_csv_path and os.path.exists(guild_csv_path):
-            os.remove(guild_csv_path)
-        if biophysical_csv_path and os.path.exists(biophysical_csv_path):
-            os.remove(biophysical_csv_path)
+        for path in (guild_csv_path, biophysical_csv_path):
+            if path and os.path.exists(path):
+                os.remove(path)
 
     return {"field_id": request.field_id, **result}
 
 
-@app.get("/regions")
+@app.get("/regions", responses={})
 def list_regions():
     """List available region codes and the species configured for each."""
     return {
@@ -221,12 +262,15 @@ def list_regions():
     }
 
 
-@app.get("/regions/{region_code}")
+@app.get("/regions/{region_code}", responses={404: _ERROR_RESPONSES[404]})
 def get_region_guild(region_code: str):
     """Get the full guild table for a specific region."""
     key = region_code.upper()
     if key not in _REGIONAL_GUILDS or key == "_meta":
-        raise HTTPException(status_code=404, detail=f"Region '{region_code}' not found. Use GET /regions to list available regions.")
+        raise HTTPException(
+            status_code=404,
+            detail=f"Region '{region_code}' not found. Use GET /regions to list available regions.",
+        )
     return {"region": key, "guild_table": _REGIONAL_GUILDS[key]}
 
 
@@ -237,4 +281,10 @@ def health_check():
         invest_available = True
     except ImportError:
         invest_available = False
-    return {"status": "ok", "invest_available": invest_available}
+    return {
+        "status": "ok",
+        "version": "2.1.0",
+        "model": "invest",
+        "invest_available": invest_available,
+        "regions": [k for k in _REGIONAL_GUILDS if k != "_meta"],
+    }

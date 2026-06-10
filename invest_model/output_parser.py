@@ -1,8 +1,14 @@
+from __future__ import annotations
+
 import glob
+import logging
 import os
+import re
 
 import numpy as np
 import rasterio
+
+logger = logging.getLogger(__name__)
 
 # ESA WorldCover lucode → human-readable label (matches landcover_biophysical_table.csv)
 LUCODE_LABELS = {
@@ -21,15 +27,24 @@ LUCODE_LABELS = {
 
 
 def _read_valid_pixels(raster_path: str) -> np.ndarray:
-    """Return non-nodata pixels from a single-band raster as float array."""
+    """Return non-nodata, non-NaN pixels from a single-band raster as a float array.
+
+    Uses the raster's nodata tag when present; otherwise excludes NaN only.
+    Never drops pixels solely because their value is zero — zero is a valid
+    abundance reading (e.g. bare soil, built-up area).
+    """
     with rasterio.open(raster_path) as src:
-        data = src.read(1).astype(float)
+        data = src.read(1).astype(np.float64)
         nodata = src.nodata
+
+    mask = np.isnan(data)
     if nodata is not None:
-        data = data[data != nodata]
-    else:
-        data = data[data > 0]
-    return data
+        mask |= np.isclose(data, nodata)
+    return data[~mask]
+
+
+_SEASON_RE = re.compile(r'_(spring|summer|fall|autumn|winter)(?:_|$)', re.IGNORECASE)
+_SPECIES_PREFIX = "pollinator_abundance_"
 
 
 def _find_output(workspace_dir: str, pattern: str, suffix: str) -> str | None:
@@ -39,6 +54,31 @@ def _find_output(workspace_dir: str, pattern: str, suffix: str) -> str | None:
         return candidates[0]
     candidates = glob.glob(os.path.join(workspace_dir, f"*{pattern}*.tif"))
     return candidates[0] if candidates else None
+
+
+def _extract_season(basename: str, suffix: str) -> str | None:
+    """Pull the season token from an InVEST output filename."""
+    stem = basename.replace(f"_{suffix}", "").replace(".tif", "")
+    m = _SEASON_RE.search(stem)
+    return m.group(1).lower() if m else None
+
+
+def _extract_species_label(basename: str, suffix: str) -> str | None:
+    """Return '<species>_<season>' from a per-species InVEST output filename."""
+    stem = basename.replace(f"_{suffix}", "").replace(".tif", "")
+    if not stem.startswith(_SPECIES_PREFIX):
+        return None
+    return stem[len(_SPECIES_PREFIX):]
+
+
+def _aggregate_pixels(pixel_lists: list[np.ndarray]) -> tuple[float, float, float]:
+    """Return (mean, max, min) across a list of pixel arrays."""
+    if not pixel_lists:
+        return 0.0, 0.0, 0.0
+    combined = np.concatenate(pixel_lists)
+    if combined.size == 0:
+        return 0.0, 0.0, 0.0
+    return float(np.mean(combined)), float(np.max(combined)), float(np.min(combined))
 
 
 def extract_lulc_breakdown(lulc_raster_path: str) -> dict:
@@ -66,41 +106,8 @@ def extract_lulc_breakdown(lulc_raster_path: str) -> dict:
     return dict(sorted(breakdown.items(), key=lambda x: x[1], reverse=True))
 
 
-def parse_invest_outputs(workspace_dir: str, lulc_raster_path: str, suffix: str = "run1") -> dict:
-    """
-    Parse InVEST Crop Pollination outputs + LULC raster into a clean JSON-ready dict.
-
-    InVEST writes seasonal abundance rasters:
-      total_pollinator_abundance_spring_<suffix>.tif
-      total_pollinator_abundance_summer_<suffix>.tif
-
-    We average across all seasons to produce one final score.
-
-    Output structure:
-    {
-        "pollinator_abundance_score": float,     # mean across seasons and field pixels [0-1]
-        "pollinator_abundance_max":  float,
-        "pollinator_abundance_min":  float,
-        "seasonal_scores": {                     # per-season mean
-            "spring": 0.52,
-            "summer": 0.61
-        },
-        "pollinator_yield_score": float,         # on-farm yield (if farm vector used)
-        "species_breakdown": {                   # per-species mean abundance
-            "apis_mellifera_spring": 0.62,
-            ...
-        },
-        "land_cover_breakdown": {                # % of each ESA class inside field
-            "Grassland": 54.3,
-            "Cropland": 30.1,
-            ...
-        }
-    }
-    """
-    results = {}
-
-    # ── 1. Total pollinator abundance — average across all seasons ────────────
-    # InVEST outputs: total_pollinator_abundance_<season>_<suffix>.tif
+def _parse_seasonal_abundance(workspace_dir: str, suffix: str) -> tuple[dict, list[np.ndarray]]:
+    """Read all total_pollinator_abundance_<season> rasters, return scores and raw pixels."""
     seasonal_files = glob.glob(
         os.path.join(workspace_dir, f"total_pollinator_abundance_*{suffix}*.tif")
     )
@@ -110,51 +117,80 @@ def parse_invest_outputs(workspace_dir: str, lulc_raster_path: str, suffix: str 
             "Check that natcap.invest ran successfully."
         )
 
-    seasonal_scores = {}
-    all_pixels = []
+    seasonal_scores: dict[str, float] = {}
+    all_pixels: list[np.ndarray] = []
     for f in sorted(seasonal_files):
-        basename = os.path.basename(f).replace(".tif", "")
-        # extract season name: total_pollinator_abundance_<season>_<suffix>
-        parts = basename.replace(f"_{suffix}", "").split("_")
-        season = parts[-1]  # last part after stripping suffix
+        season = _extract_season(os.path.basename(f), suffix)
+        if season is None:
+            logger.warning("Could not parse season from filename: %s — skipping", f)
+            continue
         pixels = _read_valid_pixels(f)
         if pixels.size:
             seasonal_scores[season] = round(float(np.mean(pixels)), 4)
             all_pixels.append(pixels)
 
-    if all_pixels:
-        combined = np.concatenate(all_pixels)
-        results["pollinator_abundance_score"] = round(float(np.mean(combined)), 4)
-        results["pollinator_abundance_max"]   = round(float(np.max(combined)),  4)
-        results["pollinator_abundance_min"]   = round(float(np.min(combined)),  4)
-    else:
-        results["pollinator_abundance_score"] = 0.0
-        results["pollinator_abundance_max"]   = 0.0
-        results["pollinator_abundance_min"]   = 0.0
+    return dict(sorted(seasonal_scores.items())), all_pixels
 
+
+def _parse_species_breakdown(workspace_dir: str, suffix: str) -> dict[str, float]:
+    """Read per-species rasters and return a label → mean score mapping."""
+    species_files = glob.glob(
+        os.path.join(workspace_dir, f"{_SPECIES_PREFIX}*{suffix}*.tif")
+    )
+    scores: dict[str, float] = {}
+    for f in species_files:
+        label = _extract_species_label(os.path.basename(f), suffix)
+        if label is None:
+            logger.warning("Could not parse species label from filename: %s — skipping", f)
+            continue
+        pixels = _read_valid_pixels(f)
+        if pixels.size:
+            scores[label] = round(float(np.mean(pixels)), 4)
+    return dict(sorted(scores.items()))
+
+
+def parse_invest_outputs(workspace_dir: str, lulc_raster_path: str, suffix: str = "run1") -> dict:
+    """
+    Parse InVEST Crop Pollination outputs + LULC raster into a clean JSON-ready dict.
+
+    InVEST writes seasonal abundance rasters:
+      total_pollinator_abundance_spring_<suffix>.tif
+      total_pollinator_abundance_summer_<suffix>.tif
+
+    Output structure:
+    {
+        "pollinator_abundance_score": float,   # mean across all seasons + pixels [0-1]
+        "pollinator_abundance_max":  float,
+        "pollinator_abundance_min":  float,
+        "seasonal_scores":   {"spring": 0.52, "summer": 0.61},
+        "pollinator_yield_score": float,       # only when farm vector was supplied
+        "species_breakdown": {"apis_mellifera_spring": 0.62, ...},
+        "land_cover_breakdown": {"Grassland": 54.3, "Cropland": 30.1, ...}
+    }
+    """
+    results: dict = {}
+
+    # ── 1. Total abundance across all seasons ─────────────────────────────────
+    seasonal_scores, all_pixels = _parse_seasonal_abundance(workspace_dir, suffix)
+    mean, hi, lo = _aggregate_pixels(all_pixels)
+    results["pollinator_abundance_score"] = round(mean, 4)
+    results["pollinator_abundance_max"]   = round(hi,   4)
+    results["pollinator_abundance_min"]   = round(lo,   4)
     if seasonal_scores:
-        results["seasonal_scores"] = dict(sorted(seasonal_scores.items()))
+        results["seasonal_scores"] = seasonal_scores
 
-    # ── 2. On-farm pollinator yield (only when farm vector supplied) ───────────
+    # ── 2. On-farm yield (only present when farm vector was supplied) ──────────
     yield_path = _find_output(workspace_dir, "total_pollinator_yield", suffix)
     if yield_path and os.path.exists(yield_path):
         pixels = _read_valid_pixels(yield_path)
         results["pollinator_yield_score"] = round(float(np.mean(pixels)), 4) if pixels.size else 0.0
 
-    # ── 3. Per-species abundance breakdown ────────────────────────────────────
-    species_files = glob.glob(os.path.join(workspace_dir, f"pollinator_abundance_*{suffix}*.tif"))
-    species_scores = {}
-    for f in species_files:
-        basename = os.path.basename(f).replace(".tif", "").replace(f"_{suffix}", "")
-        # strip "pollinator_abundance_" prefix → leaves "<species>_<season>"
-        label = "_".join(basename.split("_")[2:])
-        pixels = _read_valid_pixels(f)
-        if pixels.size:
-            species_scores[label] = round(float(np.mean(pixels)), 4)
+    # ── 3. Per-species breakdown ───────────────────────────────────────────────
+    species_scores = _parse_species_breakdown(workspace_dir, suffix)
     if species_scores:
-        results["species_breakdown"] = dict(sorted(species_scores.items()))
+        results["species_breakdown"] = species_scores
 
-    # ── 4. ESA WorldCover land cover breakdown (from input LULC raster) ───────
+    # ── 4. Land cover breakdown from input LULC raster ────────────────────────
     if lulc_raster_path and os.path.exists(lulc_raster_path):
         results["land_cover_breakdown"] = extract_lulc_breakdown(lulc_raster_path)
 

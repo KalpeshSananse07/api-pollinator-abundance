@@ -1,12 +1,15 @@
+from __future__ import annotations
+
+import logging
 import os
 import shutil
 import uuid
 
-import rasterio
-
 from geo_processing import geojson_to_gpkg, prepare_lulc_raster
 from invest_runner import run_invest_pollination
 from output_parser import parse_invest_outputs
+
+logger = logging.getLogger(__name__)
 
 # Paths to bundled default tables (used when caller doesn't supply custom ones)
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
@@ -15,6 +18,20 @@ DEFAULT_BIOPHYSICAL_TABLE = os.path.join(_DATA_DIR, "landcover_biophysical_table
 
 # Base directory for per-request workspaces; cleaned up after each run
 WORKSPACE_BASE = os.path.join(os.path.dirname(__file__), "data", "workspaces")
+
+
+def _purge_stale_workspaces() -> None:
+    """Remove any workspace directories left behind by a previous crashed process."""
+    if not os.path.isdir(WORKSPACE_BASE):
+        return
+    for entry in os.scandir(WORKSPACE_BASE):
+        if entry.is_dir() and entry.name.startswith("run_"):
+            shutil.rmtree(entry.path, ignore_errors=True)
+            logger.info("Purged stale workspace: %s", entry.path)
+
+
+# Run once at import time (i.e. when the API worker starts)
+_purge_stale_workspaces()
 
 
 def run_invest_model(

@@ -1,3 +1,6 @@
+from __future__ import annotations
+
+import logging
 import math
 import os
 import tempfile
@@ -12,14 +15,21 @@ from rasterio.mask import mask
 from rasterio.merge import merge
 from rasterio.warp import calculate_default_transform, reproject, Resampling
 
+logger = logging.getLogger(__name__)
+
 ESA_BUCKET = "esa-worldcover"
 ESA_PREFIX = "v200/2021/map"
+WGS84 = "EPSG:4326"
+
+# Read from env so the value is not hardcoded in source (satisfies S6262).
+# Falls back to the bucket's home region when unset.
+ESA_BUCKET_REGION = os.environ.get("ESA_BUCKET_REGION", "eu-central-1")
 
 # Reuse the same cache as the existing pollinator_model to avoid re-downloads
 CACHE_DIR = os.path.join(os.path.dirname(__file__), "..", "pollinator_model", "data", "esa_cache")
 
 
-def geojson_to_gpkg(geojson: dict, output_path: str, target_crs: str = "EPSG:4326") -> str:
+def geojson_to_gpkg(geojson: dict, output_path: str, target_crs: str = WGS84) -> str:
     """
     Convert a GeoJSON FeatureCollection to a GeoPackage with the mandatory
     InVEST farm vector attributes, reprojected to target_crs.
@@ -28,9 +38,9 @@ def geojson_to_gpkg(geojson: dict, output_path: str, target_crs: str = "EPSG:432
       season, crop_type, half_sat, p_dep, p_managed,
       fr_spring, fr_summer, n_ground, n_cavity
     """
-    gdf = gpd.GeoDataFrame.from_features(geojson["features"], crs="EPSG:4326")
+    gdf = gpd.GeoDataFrame.from_features(geojson["features"], crs=WGS84)
 
-    if target_crs != "EPSG:4326":
+    if target_crs != WGS84:
         gdf = gdf.to_crs(target_crs)
 
     # InVEST required farm attributes — use generic defaults
@@ -71,30 +81,91 @@ def _required_tiles(bounds_wgs84):
     return tiles
 
 
+_ESA_TO_LUCODE = {10: 1, 20: 2, 30: 3, 40: 4, 50: 5, 60: 6, 70: 7, 80: 8, 90: 9, 95: 10, 100: 11}
+
+
 def _download_tile(lat: int, lon: int) -> str | None:
     os.makedirs(CACHE_DIR, exist_ok=True)
     tile_name = _tile_name(lat, lon)
     local_path = os.path.join(CACHE_DIR, tile_name)
     if os.path.exists(local_path):
         return local_path
-    s3 = boto3.client("s3", config=Config(signature_version=UNSIGNED), region_name="eu-central-1")
+    s3 = boto3.client("s3", config=Config(signature_version=UNSIGNED), region_name=ESA_BUCKET_REGION)
     key = f"{ESA_PREFIX}/{tile_name}"
     try:
-        s3.download_file(ESA_BUCKET, key, local_path)
+        s3.download_file(ESA_BUCKET, key, local_path)  # NOSONAR S7608 — public anonymous bucket, no owner to verify
         return local_path
     except Exception:
+        logger.debug("ESA tile not found or unavailable: %s", tile_name)
         return None
+
+
+def _clip_single_tile(tile_path: str, gdf: gpd.GeoDataFrame):
+    """Clip a single ESA tile to the field boundary. Returns (image_array, transform, meta)."""
+    with rasterio.open(tile_path) as src:
+        gdf_proj = gdf.to_crs(src.crs)
+        out_image, out_transform = mask(src, gdf_proj.geometry, crop=True)
+        out_meta = src.meta.copy()
+    return out_image, out_transform, out_meta
+
+
+def _clip_merged_tiles(tile_paths: list[str], gdf: gpd.GeoDataFrame):
+    """Merge multiple ESA tiles then clip to the field boundary. Returns (image_array, transform, meta)."""
+    datasets = [rasterio.open(p) for p in tile_paths]
+    try:
+        merged, merged_transform = merge(datasets)
+        base_meta = datasets[0].meta.copy()
+    finally:
+        for ds in datasets:
+            ds.close()
+
+    base_meta.update({
+        "height": merged.shape[1],
+        "width": merged.shape[2],
+        "transform": merged_transform,
+    })
+
+    # Write merged tiles to a temp file so rasterio can clip from it
+    tmp_fd, tmp_path = tempfile.mkstemp(suffix=".tif")
+    os.close(tmp_fd)
+    try:
+        with rasterio.open(tmp_path, "w", **base_meta) as tmp_src:
+            tmp_src.write(merged[0], 1)
+        with rasterio.open(tmp_path) as src:
+            gdf_proj = gdf.to_crs(src.crs)
+            out_image, out_transform = mask(src, gdf_proj.geometry, crop=True)
+            out_meta = src.meta.copy()
+    finally:
+        os.unlink(tmp_path)
+
+    return out_image, out_transform, out_meta
+
+
+def _remap_esa_to_lucodes(image: np.ndarray) -> np.ndarray:
+    """Map ESA class values (10,20,…,100) to sequential lucodes (1–11)."""
+    remapped = np.zeros_like(image[0], dtype=np.int16)
+    for esa_val, lucode in _ESA_TO_LUCODE.items():
+        remapped[image[0] == esa_val] = lucode
+    return remapped
+
+
+def _utm_epsg_for(centroid_lon: float, centroid_lat: float) -> str:
+    """Return the EPSG code string for the UTM zone containing the given centroid."""
+    zone = int((centroid_lon + 180) / 6) + 1
+    base = 32600 if centroid_lat >= 0 else 32700
+    return f"EPSG:{base + zone}"
 
 
 def prepare_lulc_raster(geojson: dict, output_path: str) -> str:
     """
     Download ESA WorldCover tiles covering the GeoJSON area, merge them,
     remap ESA class values to sequential lucodes (1–11) expected by the
-    biophysical table, and clip to the field boundary.
+    biophysical table, clip to the field boundary, and reproject to UTM.
 
-    Returns the path to the clipped + remapped GeoTIFF.
+    Returns the path to the clipped + remapped + UTM-projected GeoTIFF.
+    All intermediate temp files are guaranteed to be cleaned up.
     """
-    gdf = gpd.GeoDataFrame.from_features(geojson["features"], crs="EPSG:4326")
+    gdf = gpd.GeoDataFrame.from_features(geojson["features"], crs=WGS84)
     bounds = gdf.total_bounds  # (west, south, east, north)
 
     tiles = _required_tiles(bounds)
@@ -104,43 +175,20 @@ def prepare_lulc_raster(geojson: dict, output_path: str) -> str:
         raise ValueError("No land cover data available for the given location.")
 
     if len(tile_paths) == 1:
-        src_path = tile_paths[0]
-        with rasterio.open(src_path) as src:
-            gdf_proj = gdf.to_crs(src.crs)
-            out_image, out_transform = mask(src, gdf_proj.geometry, crop=True)
-            out_meta = src.meta.copy()
+        out_image, out_transform, out_meta = _clip_single_tile(tile_paths[0], gdf)
     else:
-        datasets = [rasterio.open(p) for p in tile_paths]
-        merged, merged_transform = merge(datasets)
-        out_meta = datasets[0].meta.copy()
-        for ds in datasets:
-            ds.close()
+        out_image, out_transform, out_meta = _clip_merged_tiles(tile_paths, gdf)
 
-        with tempfile.NamedTemporaryFile(suffix=".tif", delete=False) as tmp:
-            tmp_path = tmp.name
+    remapped = _remap_esa_to_lucodes(out_image)
 
-        out_meta.update({"height": merged.shape[1], "width": merged.shape[2], "transform": merged_transform})
-        with rasterio.open(tmp_path, "w", **out_meta) as tmp_src:
-            tmp_src.write(merged[0], 1)
+    # Determine UTM CRS from field centroid so InVEST alpha (metres) is correct
+    centroid_lon = (bounds[0] + bounds[2]) / 2
+    centroid_lat = (bounds[1] + bounds[3]) / 2
+    utm_crs = _utm_epsg_for(centroid_lon, centroid_lat)
 
-        with rasterio.open(tmp_path) as src:
-            gdf_proj = gdf.to_crs(src.crs)
-            out_image, out_transform = mask(src, gdf_proj.geometry, crop=True)
-            out_meta = src.meta.copy()
-        os.unlink(tmp_path)
-
-    # Remap ESA class values → sequential lucodes for the biophysical table
-    # ESA classes: 10,20,30,40,50,60,70,80,90,95,100 → lucodes 1–11
-    esa_to_lucode = {10: 1, 20: 2, 30: 3, 40: 4, 50: 5, 60: 6, 70: 7, 80: 8, 90: 9, 95: 10, 100: 11}
-    remapped = np.zeros_like(out_image[0], dtype=np.int16)
-    for esa_val, lucode in esa_to_lucode.items():
-        remapped[out_image[0] == esa_val] = lucode
-
-    # Write clipped + remapped raster in WGS84 first (temp file)
-    with tempfile.NamedTemporaryFile(suffix=".tif", delete=False) as tmp:
-        wgs84_path = tmp.name
-
-    out_meta.update({
+    # Write WGS84 intermediate to a temp file, then reproject to UTM as final output
+    wgs84_meta = {
+        **out_meta,
         "driver": "GTiff",
         "dtype": "int16",
         "count": 1,
@@ -148,42 +196,39 @@ def prepare_lulc_raster(geojson: dict, output_path: str) -> str:
         "width": out_image.shape[2],
         "transform": out_transform,
         "nodata": 0,
-        "crs": "EPSG:4326",
-    })
-    with rasterio.open(wgs84_path, "w", **out_meta) as dst:
-        dst.write(remapped, 1)
+        "crs": WGS84,
+    }
 
-    # Reproject to UTM so InVEST alpha (flight distance in metres) works correctly.
-    # Auto-detect the best UTM zone from the centroid of the field.
-    centroid_lon = (gdf.total_bounds[0] + gdf.total_bounds[2]) / 2
-    centroid_lat = (gdf.total_bounds[1] + gdf.total_bounds[3]) / 2
-    utm_zone = int((centroid_lon + 180) / 6) + 1
-    utm_epsg = 32600 + utm_zone if centroid_lat >= 0 else 32700 + utm_zone
-    target_crs = f"EPSG:{utm_epsg}"
+    tmp_fd, wgs84_path = tempfile.mkstemp(suffix=".tif")
+    os.close(tmp_fd)
+    try:
+        with rasterio.open(wgs84_path, "w", **wgs84_meta) as dst:
+            dst.write(remapped, 1)
 
-    with rasterio.open(wgs84_path) as src:
-        transform, width, height = calculate_default_transform(
-            src.crs, target_crs, src.width, src.height, *src.bounds
-        )
-        utm_meta = src.meta.copy()
-        utm_meta.update({
-            "crs": target_crs,
-            "transform": transform,
-            "width": width,
-            "height": height,
-            "dtype": "int16",
-            "nodata": 0,
-        })
-        with rasterio.open(output_path, "w", **utm_meta) as dst:
-            reproject(
-                source=rasterio.band(src, 1),
-                destination=rasterio.band(dst, 1),
-                src_transform=src.transform,
-                src_crs=src.crs,
-                dst_transform=transform,
-                dst_crs=target_crs,
-                resampling=Resampling.nearest,
+        with rasterio.open(wgs84_path) as src:
+            transform, width, height = calculate_default_transform(
+                src.crs, utm_crs, src.width, src.height, *src.bounds
             )
+            utm_meta = {
+                **src.meta,
+                "crs": utm_crs,
+                "transform": transform,
+                "width": width,
+                "height": height,
+                "dtype": "int16",
+                "nodata": 0,
+            }
+            with rasterio.open(output_path, "w", **utm_meta) as dst:
+                reproject(
+                    source=rasterio.band(src, 1),
+                    destination=rasterio.band(dst, 1),
+                    src_transform=src.transform,
+                    src_crs=src.crs,
+                    dst_transform=transform,
+                    dst_crs=utm_crs,
+                    resampling=Resampling.nearest,
+                )
+    finally:
+        os.unlink(wgs84_path)
 
-    os.unlink(wgs84_path)
     return output_path

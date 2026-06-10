@@ -1,0 +1,190 @@
+{
+  "_meta": {
+    "description": "Region-specific pollinator guild parameters. Keys are ISO 3166-1 alpha-2 country codes or sub-region identifiers.",
+    "sources": "Parameters derived from published literature; adjust per local expert knowledge.",
+    "columns": {
+      "species": "Pollinator species or functional group name",
+      "nesting_suitability_cavity_index": "Preference for cavity nesting (0-1)",
+      "nesting_suitability_ground_index": "Preference for ground nesting (0-1)",
+      "foraging_activity_spring_index": "Spring foraging intensity (0-1)",
+      "foraging_activity_summer_index": "Summer foraging intensity (0-1)",
+      "alpha": "Mean flight distance in meters",
+      "relative_abundance": "Relative population weight (0-1)"
+    }
+  },
+  "global_default": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0, "alpha": 1500, "relative_abundance": 0.8},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.5, "alpha": 300,  "relative_abundance": 0.6}
+  ],
+
+  "_comment_GB": "United Kingdom — oceanic climate, cool springs, moist summers. Bombus dominant.",
+  "GB": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0, "alpha": 1500, "relative_abundance": 0.9},
+    {"species": "bombus_lapidarius","nesting_suitability_cavity_index": 0.2,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.7, "foraging_activity_summer_index": 1.0, "alpha": 1000, "relative_abundance": 0.7},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.4, "alpha": 300,  "relative_abundance": 0.6}
+  ],
+
+  "_comment_ES": "Spain — Mediterranean/continental mix. Apis mellifera iberiensis dominant, Eucera and Xylocopa important spring pollinators. Dry summers reduce activity.",
+  "ES": [
+    {"species": "apis_mellifera_iberiensis", "nesting_suitability_cavity_index": 0.5, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.8, "alpha": 600, "relative_abundance": 1.0},
+    {"species": "bombus_terrestris",         "nesting_suitability_cavity_index": 0.3, "nesting_suitability_ground_index": 0.8, "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 0.6, "alpha": 1500, "relative_abundance": 0.7},
+    {"species": "xylocopa_violacea",         "nesting_suitability_cavity_index": 1.0, "nesting_suitability_ground_index": 0.0, "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 0.7, "alpha": 1000, "relative_abundance": 0.65},
+    {"species": "eucera_longicornis",        "nesting_suitability_cavity_index": 0.0, "nesting_suitability_ground_index": 1.0, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.3, "alpha": 400,  "relative_abundance": 0.55},
+    {"species": "osmia_cornuta",             "nesting_suitability_cavity_index": 0.95,"nesting_suitability_ground_index": 0.05,"foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.2, "alpha": 250,  "relative_abundance": 0.6}
+  ],
+
+  "_comment_PT": "Portugal — similar to Spain Iberian guild, slightly more Atlantic influence in north. Osmia cornuta key early-spring pollinator of almond/citrus.",
+  "PT": [
+    {"species": "apis_mellifera_iberiensis", "nesting_suitability_cavity_index": 0.5, "nesting_suitability_ground_index": 0.9, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.75, "alpha": 600, "relative_abundance": 1.0},
+    {"species": "bombus_terrestris",         "nesting_suitability_cavity_index": 0.3, "nesting_suitability_ground_index": 0.8, "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 0.55, "alpha": 1500, "relative_abundance": 0.65},
+    {"species": "xylocopa_violacea",         "nesting_suitability_cavity_index": 1.0, "nesting_suitability_ground_index": 0.0, "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 0.65, "alpha": 1000, "relative_abundance": 0.6},
+    {"species": "osmia_cornuta",             "nesting_suitability_cavity_index": 0.95,"nesting_suitability_ground_index": 0.05,"foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.15, "alpha": 250,  "relative_abundance": 0.65},
+    {"species": "andrena_flavipes",          "nesting_suitability_cavity_index": 0.0, "nesting_suitability_ground_index": 1.0, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.3,  "alpha": 250,  "relative_abundance": 0.5}
+  ],
+
+  "_comment_IT": "Italy — Mediterranean south, continental north. Osmia cornuta vital for tree fruit. Xylocopa present. Long growing season.",
+  "IT": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.85, "alpha": 550,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.85,"foraging_activity_summer_index": 0.7,  "alpha": 1500, "relative_abundance": 0.75},
+    {"species": "osmia_cornuta",    "nesting_suitability_cavity_index": 0.95, "nesting_suitability_ground_index": 0.05, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.2,  "alpha": 250,  "relative_abundance": 0.7},
+    {"species": "xylocopa_violacea","nesting_suitability_cavity_index": 1.0,  "nesting_suitability_ground_index": 0.0,  "foraging_activity_spring_index": 0.85,"foraging_activity_summer_index": 0.75, "alpha": 1000, "relative_abundance": 0.6},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.35, "alpha": 250,  "relative_abundance": 0.5}
+  ],
+
+  "_comment_GR": "Greece — hot dry Mediterranean summers, mild winters. Early spring bloom window critical. Andrena and Eucera dominant in cereal/olive systems.",
+  "GR": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.7,  "alpha": 600,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.85,"foraging_activity_summer_index": 0.5,  "alpha": 1500, "relative_abundance": 0.65},
+    {"species": "osmia_cornuta",    "nesting_suitability_cavity_index": 0.95, "nesting_suitability_ground_index": 0.05, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.15, "alpha": 250,  "relative_abundance": 0.65},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.2,  "alpha": 250,  "relative_abundance": 0.6},
+    {"species": "eucera_longicornis","nesting_suitability_cavity_index": 0.0, "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.25, "alpha": 400,  "relative_abundance": 0.5}
+  ],
+
+  "_comment_HU": "Hungary — Pannonian continental climate. Hot dry summers, cold winters. Strong spring pulse. Bombus pascuorum and Andrena widespread in arable landscape.",
+  "HU": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.9,  "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.8},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.65,"foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.7},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.3,  "alpha": 250,  "relative_abundance": 0.6},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.35, "alpha": 300,  "relative_abundance": 0.55}
+  ],
+
+  "_comment_DK": "Denmark / Nordics (DK, SE, NO, FI) — short season, summer-dominant. Bombus species dominant due to short active window. Late spring onset.",
+  "DK": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.7, "foraging_activity_summer_index": 1.0,  "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.65,"foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.9},
+    {"species": "bombus_lapidarius","nesting_suitability_cavity_index": 0.2,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.6, "foraging_activity_summer_index": 1.0,  "alpha": 1000, "relative_abundance": 0.75},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.55,"foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.7},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 0.5,  "alpha": 300,  "relative_abundance": 0.5}
+  ],
+
+  "_comment_FR": "France — Atlantic west, Mediterranean south, continental east. Balanced guild across all major groups. Andrena and Osmia both relevant for fruit crops.",
+  "FR": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0,  "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.85},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.65,"foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.7},
+    {"species": "osmia_cornuta",    "nesting_suitability_cavity_index": 0.95, "nesting_suitability_ground_index": 0.05, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.25, "alpha": 250,  "relative_abundance": 0.65},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.35, "alpha": 250,  "relative_abundance": 0.55}
+  ],
+
+  "_comment_DE": "Germany — continental temperate. Bombus and Osmia dominant for arable and orchard. Andrena important early spring.",
+  "DE": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0,  "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.85},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.6, "foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.7},
+    {"species": "osmia_cornuta",    "nesting_suitability_cavity_index": 0.95, "nesting_suitability_ground_index": 0.05, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.3,  "alpha": 250,  "relative_abundance": 0.5}
+  ],
+
+  "_comment_PL": "Poland — continental, cold spring onset, warm summers. Andrena and Bombus dominant. Osmia bicornis used commercially for apple pollination.",
+  "PL": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.85,"foraging_activity_summer_index": 1.0,  "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.75,"foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.85},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.6, "foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.7},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 0.3,  "alpha": 250,  "relative_abundance": 0.6},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.4,  "alpha": 300,  "relative_abundance": 0.6}
+  ],
+
+  "_comment_BNL": "Benelux (BE/NL/LU) — highly intensified agriculture, similar to GB but less Bombus diversity. Urban gardens important for cavity nesters.",
+  "BNL": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0,  "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.85},
+    {"species": "bombus_lapidarius","nesting_suitability_cavity_index": 0.2,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.65,"foraging_activity_summer_index": 1.0,  "alpha": 1000, "relative_abundance": 0.65},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.45, "alpha": 300,  "relative_abundance": 0.6}
+  ],
+
+  "_comment_BG": "Bulgaria — transition Balkan/continental. Warm summers, cold winters. Similar to HU but with some Mediterranean influence in south.",
+  "BG": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.85, "alpha": 550,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 0.9,  "alpha": 1500, "relative_abundance": 0.8},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.65,"foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.7},
+    {"species": "osmia_cornuta",    "nesting_suitability_cavity_index": 0.95, "nesting_suitability_ground_index": 0.05, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.25, "alpha": 250,  "relative_abundance": 0.6},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.3,  "alpha": 250,  "relative_abundance": 0.55}
+  ],
+
+  "_comment_SK": "Slovakia — continental central European, cold springs, warm summers. Bombus and Andrena dominant for cereal and oilseed landscapes.",
+  "SK": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.85,"foraging_activity_summer_index": 1.0,  "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.75,"foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.82},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.6, "foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.7},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 0.3,  "alpha": 250,  "relative_abundance": 0.6},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.4,  "alpha": 300,  "relative_abundance": 0.55}
+  ],
+
+  "_comment_CZ": "Czech Republic — continental temperate. Intensive cereal farming. Similar to SK/PL. Osmia bicornis managed commercially for apple orchards.",
+  "CZ": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.85,"foraging_activity_summer_index": 1.0,  "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.75,"foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.82},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.6, "foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.7},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 0.3,  "alpha": 250,  "relative_abundance": 0.6},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.4,  "alpha": 300,  "relative_abundance": 0.6}
+  ],
+
+  "_comment_RO": "Romania — Pannonian plains in west, Carpathian uplands, Black Sea influence in east. Diverse landscape supports larger guild. Bombus and Andrena dominant.",
+  "RO": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.95, "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.82},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.65,"foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.7},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.35, "alpha": 250,  "relative_abundance": 0.6},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.4,  "alpha": 300,  "relative_abundance": 0.55}
+  ],
+
+  "_comment_UA": "Ukraine — continental eastern European, warm dry summers, cold winters. Sunflower and oilseed dominant crops. Apis mellifera heavily managed.",
+  "UA": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 1.0,  "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.7, "foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.75},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.6, "foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.65},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 0.35, "alpha": 250,  "relative_abundance": 0.6},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 0.95,"foraging_activity_summer_index": 0.35, "alpha": 300,  "relative_abundance": 0.5}
+  ],
+
+  "_comment_EU": "Pan-EU generic fallback — use country-specific codes when available.",
+  "EU": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0,  "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_terrestris","nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0,  "alpha": 1500, "relative_abundance": 0.85},
+    {"species": "bombus_lapidarius","nesting_suitability_cavity_index": 0.2,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.7, "foraging_activity_summer_index": 1.0,  "alpha": 1000, "relative_abundance": 0.7},
+    {"species": "bombus_pascuorum", "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 0.6, "foraging_activity_summer_index": 1.0,  "alpha": 800,  "relative_abundance": 0.65},
+    {"species": "osmia_bicornis",   "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.5,  "alpha": 300,  "relative_abundance": 0.6},
+    {"species": "andrena_flavipes", "nesting_suitability_cavity_index": 0.0,  "nesting_suitability_ground_index": 1.0,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.4,  "alpha": 250,  "relative_abundance": 0.5}
+  ],
+
+  "BR": [
+    {"species": "apis_mellifera",          "nesting_suitability_cavity_index": 0.6,  "nesting_suitability_ground_index": 0.8,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 600,  "relative_abundance": 1.0},
+    {"species": "melipona_quadrifasciata", "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.0,  "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 1.0, "alpha": 800,  "relative_abundance": 0.7},
+    {"species": "trigona_spinipes",        "nesting_suitability_cavity_index": 0.8,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 500,  "relative_abundance": 0.8},
+    {"species": "bombus_pauloensis",       "nesting_suitability_cavity_index": 0.2,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.7, "foraging_activity_summer_index": 1.0, "alpha": 1200, "relative_abundance": 0.5}
+  ],
+  "US": [
+    {"species": "apis_mellifera",   "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 500,  "relative_abundance": 1.0},
+    {"species": "bombus_impatiens", "nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.9,  "foraging_activity_spring_index": 0.8, "foraging_activity_summer_index": 1.0, "alpha": 1500, "relative_abundance": 0.8},
+    {"species": "osmia_lignaria",   "nesting_suitability_cavity_index": 0.95, "nesting_suitability_ground_index": 0.05, "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.4, "alpha": 300,  "relative_abundance": 0.6},
+    {"species": "megachile_rotundata","nesting_suitability_cavity_index": 0.9,"nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 0.5, "foraging_activity_summer_index": 1.0, "alpha": 400,  "relative_abundance": 0.5}
+  ],
+  "IN": [
+    {"species": "apis_cerana",              "nesting_suitability_cavity_index": 0.7,  "nesting_suitability_ground_index": 0.5,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 0.8, "alpha": 400,  "relative_abundance": 1.0},
+    {"species": "apis_dorsata",             "nesting_suitability_cavity_index": 0.3,  "nesting_suitability_ground_index": 0.1,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 2000, "relative_abundance": 0.9},
+    {"species": "apis_florea",              "nesting_suitability_cavity_index": 0.5,  "nesting_suitability_ground_index": 0.3,  "foraging_activity_spring_index": 1.0, "foraging_activity_summer_index": 1.0, "alpha": 300,  "relative_abundance": 0.7},
+    {"species": "tetragonula_iridipennis",  "nesting_suitability_cavity_index": 0.9,  "nesting_suitability_ground_index": 0.0,  "foraging_activity_spring_index": 0.9, "foraging_activity_summer_index": 1.0, "alpha": 200,  "relative_abundance": 0.5}
+  ]
+}
