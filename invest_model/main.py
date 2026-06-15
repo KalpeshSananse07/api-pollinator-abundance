@@ -5,7 +5,7 @@ import os
 import shutil
 import uuid
 
-from geo_processing import geojson_to_gpkg, prepare_lulc_raster
+from geo_processing import geojson_to_gpkg, prepare_lulc_raster_cached
 from invest_runner import run_invest_pollination
 from output_parser import parse_invest_outputs
 
@@ -39,6 +39,8 @@ def run_invest_model(
     guild_table_path: str | None = None,
     biophysical_table_path: str | None = None,
     keep_workspace: bool = False,
+    tile_index: dict | None = None,
+    region: str | None = None,
 ) -> dict:
     """
     Full pipeline:
@@ -70,7 +72,7 @@ def run_invest_model(
     try:
         # Step 1 — prepare LULC raster
         lulc_path = os.path.join(workspace_dir, "lulc.tif")
-        prepare_lulc_raster(geojson, lulc_path)
+        prepare_lulc_raster_cached(geojson, lulc_path, tile_index=tile_index, region=region)
 
         # Step 3 — run InVEST (no farm vector — avoids overriding floral resources with
         # placeholder values; landscape abundance is computed correctly without it)

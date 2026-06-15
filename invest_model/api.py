@@ -7,9 +7,10 @@ import tempfile
 from contextlib import asynccontextmanager
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
+import lulc_cache
 from main import run_invest_model
 
 # ── Structured logging ────────────────────────────────────────────────────────
@@ -44,9 +45,17 @@ with open(_REGIONAL_BIOPHYSICAL_PATH, "r") as _f:
     _REGIONAL_BIOPHYSICAL = json.load(_f)
 
 
+_COUNTRY_TILES_PATH = os.path.join(_DATA_DIR, "country_tiles.json")
+
+with open(_COUNTRY_TILES_PATH) as _f:
+    _TILE_INDEX: dict = json.load(_f)
+
+
 @asynccontextmanager
-async def _lifespan(app: FastAPI):  # noqa: ARG001
+async def _lifespan(app: FastAPI):
     logger.info('"InVEST Pollinator API starting up"')
+    app.state.tile_index = _TILE_INDEX
+    logger.info('"Loaded ESA tile index: %s regions"', len(_TILE_INDEX))
     yield
     logger.info('"InVEST Pollinator API shutting down"')
 
@@ -206,7 +215,7 @@ _ERROR_RESPONSES = {
 
 
 @app.post("/pollinator-score", responses=_ERROR_RESPONSES)
-def get_pollinator_score(request: FieldRequest):
+def get_pollinator_score(request: FieldRequest, http_request: Request):
     """
     Run the InVEST Crop Pollination model for the given field boundary.
 
@@ -233,6 +242,8 @@ def get_pollinator_score(request: FieldRequest):
             feature_collection,
             guild_table_path=guild_csv_path,
             biophysical_table_path=biophysical_csv_path,
+            tile_index=http_request.app.state.tile_index,
+            region=request.region,
         )
     except FileNotFoundError as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -258,7 +269,7 @@ def list_regions():
     return {
         region: [sp["species"] for sp in species_list]
         for region, species_list in _REGIONAL_GUILDS.items()
-        if region != "_meta"
+        if not region.startswith("_") and isinstance(species_list, list)
     }
 
 
@@ -266,12 +277,30 @@ def list_regions():
 def get_region_guild(region_code: str):
     """Get the full guild table for a specific region."""
     key = region_code.upper()
-    if key not in _REGIONAL_GUILDS or key == "_meta":
+    entry = _REGIONAL_GUILDS.get(key)
+    if not isinstance(entry, list):
         raise HTTPException(
             status_code=404,
             detail=f"Region '{region_code}' not found. Use GET /regions to list available regions.",
         )
-    return {"region": key, "guild_table": _REGIONAL_GUILDS[key]}
+    return {"region": key, "guild_table": entry}
+
+
+@app.get("/cache/stats")
+def cache_stats():
+    """Return current LULC raster cache statistics."""
+    return lulc_cache.stats()
+
+
+@app.delete("/cache")
+def clear_cache(region: str | None = None):
+    """
+    Clear the LULC raster cache.
+    - No params: clear entire cache (all regions)
+    - ?region=GB: clear only GB entries
+    """
+    lulc_cache.clear(region)
+    return {"cleared": region.upper() if region else "all", **lulc_cache.stats()}
 
 
 @app.get("/health")
@@ -286,5 +315,5 @@ def health_check():
         "version": "2.1.0",
         "model": "invest",
         "invest_available": invest_available,
-        "regions": [k for k in _REGIONAL_GUILDS if k != "_meta"],
+        "regions": [k for k, v in _REGIONAL_GUILDS.items() if not k.startswith("_") and isinstance(v, list)],
     }

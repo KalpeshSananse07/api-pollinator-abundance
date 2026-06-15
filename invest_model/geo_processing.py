@@ -5,28 +5,28 @@ import math
 import os
 import tempfile
 
-import boto3
 import geopandas as gpd
 import numpy as np
 import rasterio
-from botocore import UNSIGNED
-from botocore.config import Config
+from rasterio.env import Env as RasterioEnv
 from rasterio.mask import mask
 from rasterio.merge import merge
 from rasterio.warp import calculate_default_transform, reproject, Resampling
 
+import lulc_cache
+
 logger = logging.getLogger(__name__)
 
-ESA_BUCKET = "esa-worldcover"
-ESA_PREFIX = "v200/2021/map"
+ESA_BUCKET_URL = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map"
 WGS84 = "EPSG:4326"
 
-# Read from env so the value is not hardcoded in source (satisfies S6262).
-# Falls back to the bucket's home region when unset.
-ESA_BUCKET_REGION = os.environ.get("ESA_BUCKET_REGION", "eu-central-1")
-
-# Reuse the same cache as the existing pollinator_model to avoid re-downloads
-CACHE_DIR = os.path.join(os.path.dirname(__file__), "..", "pollinator_model", "data", "esa_cache")
+# Rasterio environment for reading COG tiles directly from S3 via HTTPS
+_RASTERIO_COG_ENV = {
+    "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
+    "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif",
+    "GDAL_HTTP_MERGE_CONSECUTIVE_RANGES": "YES",
+    "GDAL_HTTP_MULTIPLEX": "YES",
+}
 
 
 def geojson_to_gpkg(geojson: dict, output_path: str, target_crs: str = WGS84) -> str:
@@ -64,60 +64,64 @@ def _tile_name(lat: int, lon: int) -> str:
     return f"ESA_WorldCover_10m_2021_v200_{lat_tag}{lon_tag}_Map.tif"
 
 
-def _tile_origin(lat: float, lon: float):
-    return math.floor(lat / 3) * 3, math.floor(lon / 3) * 3
+def _required_tile_urls(bounds_wgs84: tuple, tile_index: dict[str, list[dict]], region: str | None) -> list[str]:
+    """
+    Return S3 HTTPS URLs for tiles covering the field bounds.
 
-
-def _required_tiles(bounds_wgs84):
+    If region is provided and present in tile_index, filter candidate tiles
+    from that country's pre-mapped list (fast in-memory lookup).
+    Falls back to computing tile URLs directly from bounds when region is
+    unknown or not in the index.
+    """
     west, south, east, north = bounds_wgs84
-    tiles = set()
+
+    if region and region.upper() in tile_index:
+        country_tiles = tile_index[region.upper()]
+        urls = []
+        for tile in country_tiles:
+            tw, ts, te, tn = tile["bbox"]
+            # tile overlaps field bounds
+            if tw < east and te > west and ts < north and tn > south:
+                urls.append(tile["url"])
+        if urls:
+            return urls
+
+    # Fallback — build URLs directly from tile grid (no index needed)
+    urls = []
     lat = math.floor(south / 3) * 3
     while lat < north:
         lon = math.floor(west / 3) * 3
         while lon < east:
-            tiles.add((lat, lon))
+            name = _tile_name(lat, lon)
+            urls.append(f"{ESA_BUCKET_URL}/{name}")
             lon += 3
         lat += 3
-    return tiles
+    return urls
 
 
 _ESA_TO_LUCODE = {10: 1, 20: 2, 30: 3, 40: 4, 50: 5, 60: 6, 70: 7, 80: 8, 90: 9, 95: 10, 100: 11}
 
 
-def _download_tile(lat: int, lon: int) -> str | None:
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    tile_name = _tile_name(lat, lon)
-    local_path = os.path.join(CACHE_DIR, tile_name)
-    if os.path.exists(local_path):
-        return local_path
-    s3 = boto3.client("s3", config=Config(signature_version=UNSIGNED), region_name=ESA_BUCKET_REGION)
-    key = f"{ESA_PREFIX}/{tile_name}"
-    try:
-        s3.download_file(ESA_BUCKET, key, local_path)  # NOSONAR S7608 — public anonymous bucket, no owner to verify
-        return local_path
-    except Exception:
-        logger.debug("ESA tile not found or unavailable: %s", tile_name)
-        return None
-
-
-def _clip_single_tile(tile_path: str, gdf: gpd.GeoDataFrame):
-    """Clip a single ESA tile to the field boundary. Returns (image_array, transform, meta)."""
-    with rasterio.open(tile_path) as src:
-        gdf_proj = gdf.to_crs(src.crs)
-        out_image, out_transform = mask(src, gdf_proj.geometry, crop=True)
-        out_meta = src.meta.copy()
+def _clip_cog(url: str, gdf: gpd.GeoDataFrame):
+    """Read only the field bbox pixels from a COG tile via HTTP range request."""
+    with RasterioEnv(**_RASTERIO_COG_ENV):
+        with rasterio.open(url) as src:
+            gdf_proj = gdf.to_crs(src.crs)
+            out_image, out_transform = mask(src, gdf_proj.geometry, crop=True)
+            out_meta = src.meta.copy()
     return out_image, out_transform, out_meta
 
 
-def _clip_merged_tiles(tile_paths: list[str], gdf: gpd.GeoDataFrame):
-    """Merge multiple ESA tiles then clip to the field boundary. Returns (image_array, transform, meta)."""
-    datasets = [rasterio.open(p) for p in tile_paths]
-    try:
-        merged, merged_transform = merge(datasets)
-        base_meta = datasets[0].meta.copy()
-    finally:
-        for ds in datasets:
-            ds.close()
+def _clip_merged_cogs(urls: list[str], gdf: gpd.GeoDataFrame):
+    """Read and merge multiple COG tiles via HTTP, then clip to field boundary."""
+    with RasterioEnv(**_RASTERIO_COG_ENV):
+        datasets = [rasterio.open(u) for u in urls]
+        try:
+            merged, merged_transform = merge(datasets)
+            base_meta = datasets[0].meta.copy()
+        finally:
+            for ds in datasets:
+                ds.close()
 
     base_meta.update({
         "height": merged.shape[1],
@@ -125,7 +129,6 @@ def _clip_merged_tiles(tile_paths: list[str], gdf: gpd.GeoDataFrame):
         "transform": merged_transform,
     })
 
-    # Write merged tiles to a temp file so rasterio can clip from it
     tmp_fd, tmp_path = tempfile.mkstemp(suffix=".tif")
     os.close(tmp_fd)
     try:
@@ -156,11 +159,21 @@ def _utm_epsg_for(centroid_lon: float, centroid_lat: float) -> str:
     return f"EPSG:{base + zone}"
 
 
-def prepare_lulc_raster(geojson: dict, output_path: str) -> str:
+def prepare_lulc_raster(
+    geojson: dict,
+    output_path: str,
+    tile_index: dict[str, list[dict]] | None = None,
+    region: str | None = None,
+) -> str:
     """
-    Download ESA WorldCover tiles covering the GeoJSON area, merge them,
+    Fetch ESA WorldCover pixels for the GeoJSON area via direct COG HTTP read,
     remap ESA class values to sequential lucodes (1–11) expected by the
     biophysical table, clip to the field boundary, and reproject to UTM.
+
+    tile_index: in-memory country → tile URL mapping loaded at startup.
+                When provided with a region code, tile lookup is O(1) in-memory.
+                Falls back to computing tile URLs from the tile grid when absent.
+    region:     ISO 3166-1 alpha-2 country code — used to filter tile_index.
 
     Returns the path to the clipped + remapped + UTM-projected GeoTIFF.
     All intermediate temp files are guaranteed to be cleaned up.
@@ -168,16 +181,15 @@ def prepare_lulc_raster(geojson: dict, output_path: str) -> str:
     gdf = gpd.GeoDataFrame.from_features(geojson["features"], crs=WGS84)
     bounds = gdf.total_bounds  # (west, south, east, north)
 
-    tiles = _required_tiles(bounds)
-    tile_paths = [p for p in (_download_tile(lat, lon) for lat, lon in tiles) if p is not None]
+    urls = _required_tile_urls(bounds, tile_index or {}, region)
 
-    if not tile_paths:
+    if not urls:
         raise ValueError("No land cover data available for the given location.")
 
-    if len(tile_paths) == 1:
-        out_image, out_transform, out_meta = _clip_single_tile(tile_paths[0], gdf)
+    if len(urls) == 1:
+        out_image, out_transform, out_meta = _clip_cog(urls[0], gdf)
     else:
-        out_image, out_transform, out_meta = _clip_merged_tiles(tile_paths, gdf)
+        out_image, out_transform, out_meta = _clip_merged_cogs(urls, gdf)
 
     remapped = _remap_esa_to_lucodes(out_image)
 
@@ -232,3 +244,36 @@ def prepare_lulc_raster(geojson: dict, output_path: str) -> str:
         os.unlink(wgs84_path)
 
     return output_path
+
+
+def prepare_lulc_raster_cached(
+    geojson: dict,
+    output_path: str,
+    tile_index: dict[str, list[dict]] | None = None,
+    region: str | None = None,
+) -> tuple[str, bool]:
+    """
+    Cache-aware wrapper around prepare_lulc_raster.
+
+    On a cache HIT:  writes the cached array directly to output_path — no
+                     HTTP fetch, no raster processing.
+    On a cache MISS: runs the full COG pipeline, stores result in cache,
+                     then returns.
+
+    Returns (output_path, cache_hit: bool).
+    """
+    entry = lulc_cache.get(geojson, region)
+    if entry:
+        with rasterio.open(output_path, "w", **entry["meta"]) as dst:
+            dst.write(entry["array"], 1)
+        return output_path, True
+
+    # Cache miss — run full pipeline then store result
+    prepare_lulc_raster(geojson, output_path, tile_index=tile_index, region=region)
+
+    with rasterio.open(output_path) as src:
+        array = src.read(1)
+        meta  = src.meta.copy()
+    lulc_cache.put(geojson, region, array, meta)
+
+    return output_path, False
