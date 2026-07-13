@@ -1,0 +1,95 @@
+name: Bug Watch and Auto-Fix
+
+# Runs on GitHub's own servers on a schedule — no dependency on your laptop,
+# your Claude session, or anyone being online. workflow_dispatch lets you
+# trigger it manually while testing.
+on:
+  schedule:
+    - cron: '*/30 * * * *'   # every 30 minutes; well inside a 24h SLA
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  find-new-bugs:
+    runs-on: ubuntu-latest
+    outputs:
+      bugs: ${{ steps.fetch.outputs.bugs }}
+    steps:
+      - name: Fetch unprocessed bug reports from Slack
+        id: fetch
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_BUG_CHANNEL_ID }}
+        run: |
+          pip install slack_sdk --quiet
+          python scripts/fetch_slack_bugs.py
+
+  process-bug:
+    needs: find-new-bugs
+    if: ${{ needs.find-new-bugs.outputs.bugs != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bug: ${{ fromJson(needs.find-new-bugs.outputs.bugs) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # NOTE: verify exact input names (prompt / claude_args / structured
+      # output flag) against the current anthropics/claude-code-action
+      # README before running — the action's config surface has changed
+      # across versions.
+      - name: Ask Claude to triage and fix
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          mode: "automation"
+          prompt: |
+            A bug was reported in Slack. Follow the scope rules and
+            off-limits paths defined in this repo's CLAUDE.md.
+
+            Bug report:
+            ${{ matrix.bug.text }}
+
+            Do this, in order:
+            1. Classify whether this is in-scope per CLAUDE.md's bug-fix
+               scope list, and whether you have enough information to
+               reproduce it. If either check fails, do NOT attempt a fix.
+               Instead end your final message with a line starting
+               "ESCALATE:" explaining why, and stop.
+            2. If in scope: reproduce the bug. Write a failing test that
+               captures it if one doesn't already exist. If you cannot
+               reproduce it, write "ESCALATE:" and stop — do not guess.
+            3. Implement the fix and update or add tests.
+            4. Run the full relevant test suite yourself and confirm it
+               passes. If a fix required deleting or weakening an existing
+               test rather than fixing the underlying code, treat that as
+               a failure — write "ESCALATE:" and stop.
+            5. Only if verification passed: open a DRAFT pull request.
+               Include the original bug report, the root cause in plain
+               language, your confidence level, and what tests changed.
+            6. Never touch any path listed as off-limits in CLAUDE.md.
+               Never force-push. Never modify branch protection rules or
+               files under .github/workflows.
+
+            End your final message with a single line in this exact form
+            so it can be parsed automatically:
+            STATUS: <PR url, or "ESCALATE: <short reason>">
+          claude_args: |
+            --max-turns 30
+            --permission-mode acceptEdits
+
+      - name: Report back to Slack
+        if: always()
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_BUG_CHANNEL_ID }}
+          BUG_TS: ${{ matrix.bug.ts }}
+          CLAUDE_RESULT: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          pip install slack_sdk --quiet
+          python scripts/report_to_slack.py
