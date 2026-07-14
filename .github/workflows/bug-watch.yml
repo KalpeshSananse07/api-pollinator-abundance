@@ -15,6 +15,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  id-token: write   # required by claude-code-action to fetch a GitHub OIDC token
 
 concurrency:
   group: bug-watch
