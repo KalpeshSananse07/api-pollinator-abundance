@@ -77,7 +77,12 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}   # alternative — don't set both
-          mode: "automation"
+          show_full_output: true   # TEMPORARY: reveals the real error behind
+                                    # "full output hidden for security" while
+                                    # we debug the instant is_error:true failure.
+                                    # Remove once this is working reliably —
+                                    # full output may include repo file
+                                    # contents in the log.
           prompt: |
             A bug was reported in Slack. Follow the scope rules and
             off-limits paths defined in this repo's CLAUDE.md.
