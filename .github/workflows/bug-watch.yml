@@ -15,8 +15,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  id-token: write   # only needed if you later switch to Workload Identity
-                     # Federation auth instead of a static key/token
 
 concurrency:
   group: bug-watch
@@ -30,9 +28,7 @@ jobs:
     outputs:
       bugs: ${{ steps.fetch.outputs.bugs }}
     steps:
-      - uses: actions/checkout@v4   # <-- was missing; fetch_slack_bugs.py
-                                     #     lives in this repo and won't exist
-                                     #     on the runner without this step
+      - uses: actions/checkout@v4
 
       - name: Fetch unprocessed bug reports from Slack
         id: fetch
@@ -57,6 +53,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Marks this specific bug message as claimed (:eyes:) right before
+      # attempting it. If anything below fails, the "Report back to Slack"
+      # step still runs (if: always()) and posts an outcome — so a claimed
+      # message is never left silently unanswered.
+      - name: Claim bug report in Slack
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_BUG_CHANNEL_ID }}
+          BUG_TS: ${{ matrix.bug.ts }}
+        run: |
+          pip install slack_sdk --quiet
+          python scripts/claim_slack_bugs.py
+
       # NOTE: verify exact input names (prompt / claude_args / structured
       # output flag) against the current anthropics/claude-code-action
       # README before running — the action's config surface has changed
@@ -65,12 +74,6 @@ jobs:
         id: claude
         uses: anthropics/claude-code-action@v1
         with:
-          # OAuth token from `claude setup-token` (Pro/Max subscription).
-          # Draws from your personal subscription's rate limit, not a
-          # separate billing pool — if this bot runs often and you also
-          # use Claude Code interactively on the same account, they'll
-          # compete for the same quota. Swap to anthropic_api_key (a
-          # Console key, billed independently) for a team-owned pipeline.
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}   # alternative — don't set both
           mode: "automation"
