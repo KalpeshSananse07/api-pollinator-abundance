@@ -44,7 +44,7 @@ def find_new_bugs():
 
         reactions = msg.get("reactions", [])
         if any(r["name"] == PICKED_UP_EMOJI for r in reactions):
-            continue  # already claimed by a previous run's process-bug job
+            continue  # already claimed by a previous run's process-bug job repo
 
         bugs.append({
             "ts": msg["ts"],
